@@ -19,7 +19,7 @@ export function Header() {
   const { data: session } = useSession();
   const { itemCount } = useCart();
   const search = useRef<HTMLDialogElement>(null);
-  const menu = useRef<HTMLDialogElement>(null);
+  const menu = useRef<HTMLDetailsElement>(null);
   const [query, setQuery] = useState("");
 
   useEffect(() => {
@@ -30,19 +30,38 @@ export function Header() {
       }
     }
 
+    function closeOutside(event: PointerEvent) {
+      if (menu.current && !menu.current.contains(event.target as Node)) menu.current.open = false;
+    }
+    function escapeMenu(event: KeyboardEvent) {
+      if (event.key === "Escape" && menu.current?.open) {
+        menu.current.open = false;
+        menu.current.querySelector("summary")?.focus();
+      }
+    }
+    document.addEventListener("pointerdown", closeOutside);
+    window.addEventListener("keydown", escapeMenu);
     window.addEventListener("keydown", openSearch);
-    return () => window.removeEventListener("keydown", openSearch);
+    return () => {
+      document.removeEventListener("pointerdown", closeOutside);
+      window.removeEventListener("keydown", escapeMenu);
+      window.removeEventListener("keydown", openSearch);
+    };
   }, []);
 
   return (
     <>
       <header className="store-header">
         <div className="store-shell header-inner">
-          <button className="header-icon mobile-menu" aria-label="Open menu" aria-haspopup="dialog" aria-controls="shop-menu" onClick={() => menu.current?.showModal()}><Menu /></button>
+          <details className="shop-dropdown" ref={menu}>
+            <summary aria-label="Shop menu"><Menu aria-hidden="true" /><span>Menu</span></summary>
+            <nav aria-label="Shop" onClick={() => { if (menu.current) menu.current.open = false; }}>
+              {navigation.map(item => <Link key={item.href} href={item.href}>{item.label}</Link>)}
+              <Link href="/products?wishlist=1">Wishlist</Link>
+              <Link href={session ? "/account" : "/login"}>{session ? "My account" : "Sign in"}</Link>
+            </nav>
+          </details>
           <Link href="/" className="store-logo display-type" aria-label={`${SITE_NAME} home`}>{brandFirstWord}<span>{brandRemainingWords}</span><i aria-hidden="true">.</i></Link>
-          <nav aria-label="Shop" className="store-navigation">
-            {navigation.map((item) => <Link key={item.href} href={item.href}>{item.label}</Link>)}
-          </nav>
           <div className="header-utilities">
             <Link className="header-icon" href="/products?wishlist=1" aria-label="Wishlist"><Heart /></Link>
             <button className="header-icon" aria-label="Search merch" onClick={() => search.current?.showModal()}><Search /></button>
@@ -70,16 +89,6 @@ export function Header() {
           <input id="store-search" value={query} onChange={(event) => setQuery(event.target.value)} type="search" aria-label="Search products by name" required autoFocus />
           <button className="drop-button drop-button-primary" type="submit" disabled={!query.trim()}>Search</button>
         </form>
-      </dialog>
-      <dialog id="shop-menu" ref={menu} className="store-dialog store-menu-dialog" aria-labelledby="menu-title">
-        <div className="store-dialog-heading">
-          <h2 id="menu-title">Shop {SITE_NAME}</h2>
-          <button className="header-icon" aria-label="Close menu" onClick={() => menu.current?.close()}><X /></button>
-        </div>
-        <nav aria-label="Mobile shop navigation">
-          {navigation.map((item) => <Link key={item.href} href={item.href} onClick={() => menu.current?.close()}>{item.label}</Link>)}
-          <Link href={session ? "/account" : "/login"} onClick={() => menu.current?.close()}>{session ? "My account" : "Sign in"}</Link>
-        </nav>
       </dialog>
     </>
   );

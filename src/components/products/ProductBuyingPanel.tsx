@@ -7,6 +7,8 @@ import { useCart } from "@/context/CartContext";
 import { ProductPrice } from "./ProductPrice";
 import { splitVariants, VariantPicker } from "./VariantPicker";
 
+import { WishlistHeart } from "./Wishlist";
+
 interface ProductBuyingPanelProps {
   product: {
     id: string;
@@ -21,9 +23,10 @@ interface ProductBuyingPanelProps {
   };
   options: string[];
   preview: boolean;
+  reviewSummary: React.ReactNode;
 }
 
-export function ProductBuyingPanel({ product, options, preview }: ProductBuyingPanelProps) {
+export function ProductBuyingPanel({ product, options, preview, reviewSummary }: ProductBuyingPanelProps) {
   const { addItem, items, isLoading } = useCart();
   const variants = splitVariants(options);
   const separated = variants.length > 0 && variants.every(option => option.colour);
@@ -65,7 +68,7 @@ export function ProductBuyingPanel({ product, options, preview }: ProductBuyingP
       )}
       <h1 className="display-type text-5xl uppercase sm:text-6xl">{product.name}</h1>
       <p className="text-2xl font-extrabold text-shop-wine"><ProductPrice price={product.price} regularPrice={product.regularPrice} /></p>
-      <p className="text-base leading-relaxed text-shop-ink">{product.description}</p>
+      {reviewSummary}
 
       {options.length > 0 && (
         <VariantPicker options={variants} colour={colour} size={size} select={(nextColour, nextSize) => {
@@ -84,9 +87,11 @@ export function ProductBuyingPanel({ product, options, preview }: ProductBuyingP
             disabled={adding || isLoading || (options.length > 0 && !variant)} onClick={addToBag}>
             <ShoppingBag className="size-4" />{adding ? "Adding…" : options.length && !variant ? (separated ? "Choose a size" : "Choose an option") : "Add to bag"}
           </button>
+          <WishlistHeart id={product.id} name={product.name} inline />
         </div>
       )}
 
+      {!canBuy && <WishlistHeart id={product.id} name={product.name} inline />}
       {!canBuy && (
         <p role="status" className="text-sm text-shop-ink">
           {stock <= 0 || (!preview && !options.length) ? "Currently unavailable." : "You’ve reached the quantity limit for this option."}

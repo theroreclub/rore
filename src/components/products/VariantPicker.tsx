@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { splitVariant } from "@/lib/variant-label";
 
 const sizing = ["XXS", "XS", "S", "M", "L", "XL", "XXL", "2XL", "3XL", "4XL", "5XL"];
@@ -18,7 +19,7 @@ function Choices({ title, values, selected, onChange, disabled = [], colours = f
 }) {
   return (
     <fieldset>
-      <legend className="mb-2 font-semibold">{title}</legend>
+      <legend className="mb-2 font-semibold">{title}{title === "Size" && <Link href="/size-guide" className="store-text-link ml-4 text-sm">Size guide</Link>}</legend>
       <div className="flex flex-wrap gap-2">
         {values.map(value => (
           <label key={value} className="variant-choice">

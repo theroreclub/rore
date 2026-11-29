@@ -309,3 +309,16 @@ body {
   .member-heading { align-items: baseline; } .member-orders > svg { position: absolute; right: 20px; top: 20px; }
   .member-orders h2 { margin-right: 35px; } .member-profile { gap: 18px; }
 }
+
+.header-inner { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+.shop-dropdown { position: relative; justify-self: start; }
+.shop-dropdown summary { display: flex; align-items: center; gap: .5rem; min-height: 44px; cursor: pointer; list-style: none; font-weight: 650; }
+.shop-dropdown summary::-webkit-details-marker { display: none; }
+.shop-dropdown nav { position: absolute; z-index: 2; top: 100%; left: 0; min-width: 12rem; display: grid; padding: .5rem; background: var(--store-paper); color: var(--store-ink); border: 1px solid var(--store-rule); box-shadow: 0 8px 22px #24080922; }
+.shop-dropdown nav a { padding: .6rem .85rem; }
+.shop-dropdown nav a:is(:hover,:focus-visible) { background: var(--store-crimson); color: var(--store-paper); }
+.footer-channel { width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid #fff0dc55; border-radius: 50%; }
+@media (max-width: 480px) {
+  .shop-dropdown summary span, .header-utilities a[aria-label="Wishlist"] { display: none; }
+  .header-inner { gap: 2px; }
+}

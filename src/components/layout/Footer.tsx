@@ -2,7 +2,7 @@ import { SITE_NAME, brandFirstWord, brandRemainingWords } from "@/config/site";
 import Link from "next/link";
 import { cacheLife } from "next/cache";
 import { business } from "@/config/business";
-import { SupportEmail, WhatsApp } from "./BusinessContact";
+import { Mail } from "lucide-react";
 import { shopCategories } from "@/config/categories";
 
 async function Copyright() {
@@ -33,8 +33,17 @@ export function Footer() {
             <Link href="/" className="footer-label display-type" aria-label={`${SITE_NAME} home`}>{SITE_NAME}.</Link>
             <p>Anime and fandom merch,<br /><em>printed to order.</em></p>
             <address className="mt-4 grid gap-1 break-words text-sm not-italic">
-              <strong>{business.name}</strong><span>{business.address}</span>
-              <span>Email · <SupportEmail /></span><span>WhatsApp · <WhatsApp /></span>
+              <strong>{business.name}</strong>{business.address !== "[BUSINESS_ADDRESS]" && <span>{business.address}</span>}
+              <Link href="/contact" className="mt-2 font-semibold">Contact us</Link>
+              <div className="flex gap-2">
+                {business.email && <a href={`mailto:${business.email}`} className="footer-channel" aria-label="Email us" title="Email us"><Mail size={20} aria-hidden="true" /></a>}
+                {business.whatsapp && <a href={business.whatsapp.href} className="footer-channel" aria-label="Chat on WhatsApp" title="Chat on WhatsApp">
+                  <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="currentColor">
+                    <path fillRule="evenodd" d="M12 2a10 10 0 0 0-8.7 15L2 22l5.2-1.3A10 10 0 1 0 12 2Zm0 1.8a8.2 8.2 0 1 1-4.5 15.1l-3 .8.8-3A8.2 8.2 0 0 1 12 3.8Z" />
+                    <path d="M8.4 7c-.6 0-1.3.8-1.3 1.9 0 2.7 4.3 7.2 7.5 7.6 1.3.2 2.4-.5 2.6-1.4.1-.4.1-.8-.1-.9l-2.3-1.1c-.3-.1-.4 0-.6.2l-.8 1c-.2.2-.4.2-.7.1a8 8 0 0 1-3.3-3c-.2-.3 0-.5.2-.7l.6-.8c.1-.2.1-.4 0-.6l-.9-2.1c-.1-.2-.5-.2-.9-.2Z" />
+                  </svg>
+                </a>}
+              </div>
             </address>
           </div>
           {footerGroups.map(({ title, links }) => (

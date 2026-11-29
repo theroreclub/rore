@@ -1,6 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import { CreditCard, Shirt, Truck } from "lucide-react";
 import { connection } from "next/server";
 import { ProductGrid } from "@/components/products/ProductGrid";
 import { Suspense } from "react";
@@ -58,14 +57,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      <div className="store-perks">
-        <div className="store-shell store-perks-inner">
-          <span><Shirt aria-hidden="true" /> Made to order</span>
-          <span><Truck aria-hidden="true" /> Ships across India</span>
-          <span><CreditCard aria-hidden="true" /> Secure Razorpay checkout</span>
-        </div>
-      </div>
-
       <section id="featured-drops" className="store-shell store-section">
         <div className="store-section-heading">
           <h2 className="display-type">New arrivals</h2>
@@ -86,6 +77,11 @@ export default function HomePage() {
             </Link>
           ))}
         </div>
+      </section>
+      <section className="store-shell store-section border-t" aria-labelledby="club-story">
+        <div className="store-section-heading"><h2 id="club-story">About {SITE_NAME}</h2></div>
+        <p className="max-w-2xl text-lg leading-relaxed">Some stories follow you long after the credits roll. A jersey number, a spider emblem, a symbol on a sleeve. Another fan can spot it from across the street.</p>
+        <p className="mt-4 max-w-2xl leading-relaxed">That little moment of recognition is the idea behind {SITE_NAME}. We bring those references into everyday tees, hoodies and accessories. You pick the piece that means something to you, and we print it to order.</p>
       </section>
     </div>
   );

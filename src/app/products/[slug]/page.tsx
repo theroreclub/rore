@@ -10,10 +10,7 @@ import { ProductBuyingPanel } from "@/components/products/ProductBuyingPanel";
 import { ProductAccordions } from "@/components/products/ProductAccordions";
 import { ProductGrid } from "@/components/products/ProductGrid";
 
-import { Truck } from "lucide-react";
-import { freeShippingThreshold, dispatchEstimate } from "@/config/shipping-settings";
-import { STANDARD_SHIPPING_FEE } from "@/config/shipping";
-import { formatPrice } from "@/lib/utils";
+import { getReviews, ReviewSection, RatingSummary } from "@/components/products/Reviews";
 
 interface ProductPageProps {
   params: Promise<{ slug: string }>;
@@ -36,6 +33,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
   const { slug } = await params;
   const product = await getProduct(slug);
   if (!product) notFound();
+  const reviews = await getReviews(product.id);
   const preview = !process.env.DATABASE_URL;
   const { id, name, description, price, regularPrice, stock, images, category, options } = product;
   const liveCatalogInSandbox = process.env.QIKINK_MODE === "sandbox" && product.liveVariants;
@@ -61,16 +59,12 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
       <div className="grid items-start gap-8 lg:grid-cols-[1.15fr_1fr] lg:gap-14">
         <ProductGallery images={product.images} name={product.name} />
         <div>
-          <ProductBuyingPanel key={id} product={{ id, slug, name, description, price, regularPrice, stock, images, category }} options={options} preview={preview} />
+          <ProductBuyingPanel key={id} product={{ id, slug, name, description, price, regularPrice, stock, images, category }} options={options} preview={preview} reviewSummary={<RatingSummary reviews={reviews} />} />
           {liveCatalogInSandbox && <p className="mt-4 text-sm text-shop-ink">You can save this item to your bag. Checkout opens when the store goes live.</p>}
-          <div className="mt-4 space-y-2 border-t pt-5 text-sm text-shop-ink">
-            <p className="flex items-center gap-2"><Truck aria-hidden="true" className="size-5 text-shop-wine" />Printed to order · ships in {dispatchEstimate}</p>
-            <p>{freeShippingThreshold ? `${formatPrice(STANDARD_SHIPPING_FEE)} shipping below ${formatPrice(freeShippingThreshold)}. Free shipping at ${formatPrice(freeShippingThreshold)} and above.` : "Free shipping on all orders."}</p>
-            <Link href="/size-guide" className="store-text-link">Size guide</Link>
-          </div>
-          <ProductAccordions fabric={product.fabric} gsm={product.gsm} fit={product.fit} washCare={product.washCare} />
+          <ProductAccordions description={description} fabric={product.fabric} gsm={product.gsm} fit={product.fit} washCare={product.washCare} />
         </div>
       </div>
+      <ReviewSection productId={id} slug={slug} reviews={reviews} preview={preview} />
       {related.length > 0 && (
         <section className="space-y-5 border-t pt-8">
           <h2 className="display-type text-4xl uppercase">More to explore</h2>

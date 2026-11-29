@@ -6,6 +6,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON public."Address", public."CartItem", pub
 GRANT SELECT, INSERT, UPDATE ON public."Order" TO rore_store_app;
 GRANT SELECT, INSERT ON public."OrderItem" TO rore_store_app;
 GRANT SELECT, INSERT, UPDATE, DELETE ON rore_private.auth_attempt TO rore_store_app;
+GRANT SELECT, INSERT, UPDATE ON rore_private.product_review TO rore_store_app;
 
 ALTER TABLE public."User" ENABLE ROW LEVEL SECURITY;
 CREATE POLICY rore_runtime_read ON public."User" FOR SELECT TO rore_store_app USING (true);

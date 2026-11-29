@@ -38,7 +38,7 @@ export function useWishlist() {
   return raw === null ? null : readIds(raw);
 }
 
-export function WishlistHeart({ id, name }: { id: string; name: string }) {
+export function WishlistHeart({ id, name, inline = false }: { id: string; name: string; inline?: boolean }) {
   const saved = useWishlist()?.includes(id) ?? false;
   function toggle() {
     const ids = readIds(snapshot());
@@ -47,7 +47,7 @@ export function WishlistHeart({ id, name }: { id: string; name: string }) {
     window.dispatchEvent(new Event(changed));
   }
   return (
-    <button type="button" className="wishlist-heart" onClick={toggle} aria-pressed={saved}
+    <button type="button" className={inline ? "drop-button drop-button-outline" : "wishlist-heart"} onClick={toggle} aria-pressed={saved}
       aria-label={saved ? `Remove ${name} from wishlist` : `Save ${name} to wishlist`}>
       <Heart aria-hidden="true" size={18} fill={saved ? "currentColor" : "none"} />
     </button>
