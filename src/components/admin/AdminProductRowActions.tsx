@@ -1,5 +1,6 @@
 "use client";
 
+import { SITE_NAME } from "@/config/site";
 import { useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -52,7 +53,7 @@ export function AdminProductRowActions({ productId, productName, isActive, edito
       <dialog ref={dialog} aria-label={`Delete ${productName}`} onCancel={event => { if (pending) event.preventDefault(); }}
         className="fixed inset-0 m-auto w-full max-w-[min(28rem,90vw)] rounded-lg border border-slate-200 bg-[#fff] p-6 text-left text-slate-900 backdrop:bg-black/70">
         <h2 className="text-xl font-semibold">Delete {productName}?</h2>
-        <p className="my-4 text-sm leading-relaxed text-slate-700">Products with past orders are hidden from the shop so receipts stay available. Products without orders are permanently deleted from RORE CLUB.</p>
+        <p className="my-4 text-sm leading-relaxed text-slate-700">Products with past orders are hidden from the shop so receipts stay available. Products without orders are permanently deleted from {SITE_NAME}.</p>
         {error && <p role="alert" className="mb-3 text-sm text-red-800">{error}</p>}
         <div className="flex flex-wrap justify-end gap-2">
           <button type="button" autoFocus disabled={pending} className={actionStyle} onClick={() => dialog.current?.close()}>Cancel</button>

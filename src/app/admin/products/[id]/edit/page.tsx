@@ -1,3 +1,4 @@
+import { SITE_NAME } from "@/config/site";
 import { AdminProductRowActions } from "@/components/admin/AdminProductRowActions";
 import { getRequestSession } from "@/lib/auth-checks";
 import { notFound, redirect } from "next/navigation";
@@ -11,7 +12,7 @@ interface EditProductPageProps {
 }
 
 export const metadata = {
-  title: "Edit product · Admin | RORE CLUB",
+  title: `Edit product · Admin | ${SITE_NAME}`,
   description: "Update your product details, prices, images, and available variants.",
   robots: { index: false },
 };
@@ -32,6 +33,7 @@ export default async function EditProductPage({ params }: EditProductPageProps) 
         name: true,
         slug: true,
         description: true,
+        fabric: true, gsm: true, fit: true, washCare: true,
         price: true,
         regularPrice: true,
         stock: true,
@@ -39,6 +41,7 @@ export default async function EditProductPage({ params }: EditProductPageProps) 
         isActive: true,
         images: true,
         qikinkVariants: true,
+        updatedAt: true,
       },
     }),
     prisma.category.findMany({

@@ -1,5 +1,6 @@
+import { SITE_NAME } from "@/config/site";
 export const metadata = {
-  title: "Shopping bag | RORE CLUB",
+  title: `Shopping bag | ${SITE_NAME}`,
   description: "Review your merch, sizes, quantities, and shipping before checkout.",
   robots: { index: false },
 };

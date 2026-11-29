@@ -1,11 +1,12 @@
+import { SITE_NAME } from "@/config/site";
 import { getRequestSession } from "@/lib/auth-checks";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { ProductForm } from "@/components/admin/ProductForm";
 
 export const metadata = {
-  title: "New product · Admin | RORE CLUB",
-  description: "Add a product to the RORE CLUB catalog.",
+  title: `New product · Admin | ${SITE_NAME}`,
+  description: `Add a product to the ${SITE_NAME} catalog.`,
   robots: { index: false },
 };
 

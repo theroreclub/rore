@@ -16,12 +16,16 @@ export const adminProductSchema = z.object({
     .regex(
       /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
       "Slug must contain lowercase letters, numbers, and hyphens only (e.g. cyber-hoodie)"
-    ),
+    ).refine(value => !/^qikink-\d+$/.test(value), "Choose a descriptive slug. Qikink ID paths are reserved for redirects."),
   description: z
     .string()
     .trim()
     .min(10, "Description must be at least 10 characters")
     .max(3000, "Description is too long"),
+  fabric: z.string().trim().max(200).nullish(),
+  gsm: z.number().int().positive().max(2147483647).nullish(),
+  fit: z.string().trim().max(200).nullish(),
+  washCare: z.string().trim().max(1000).nullish(),
   priceInRupees: z
     .coerce
     .number()

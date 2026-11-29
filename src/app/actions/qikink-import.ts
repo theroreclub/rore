@@ -1,9 +1,11 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
+import { catalogTag } from "@/lib/public-catalog";
+import { importSlug } from "@/lib/product-slug";
 import { requireAdminSession } from "@/lib/auth-checks";
 import { prisma } from "@/lib/prisma";
-import { readCatalogCsv } from "@/lib/qikink/catalog-import";
+import { mergeCatalogVariants, readCatalogCsv, VariantImportError } from "@/lib/qikink/catalog-import";
 
 export async function importQikinkProducts(_previous: string, data: FormData) {
   await requireAdminSession();
@@ -19,15 +21,39 @@ export async function importQikinkProducts(_previous: string, data: FormData) {
     return error instanceof Error ? error.message.slice(0, 250) : "Check the CSV format.";
   }
   try {
-    const imported = await prisma.product.createMany({
-      data: designs.map(product => ({
-        ...product, slug: `qikink-${product.qikinkProductId}`, description: "", categoryId,
-        images: [], isActive: false,
-      })), skipDuplicates: true,
-    });
+    const { created, updated } = await prisma.$transaction(async tx => {
+      const existing = await tx.product.findMany({
+        where: { qikinkProductId: { in: designs.map(design => design.qikinkProductId) } },
+        select: { id: true, qikinkProductId: true, qikinkVariants: true, updatedAt: true },
+      });
+      const byDesign = new Map(existing.map(product => [product.qikinkProductId, product]));
+      const drafts = designs.filter(design => !byDesign.has(design.qikinkProductId));
+      if (drafts.length) {
+        const taken = new Set((await tx.product.findMany({ select: { slug: true } })).map(row => row.slug));
+        await tx.product.createMany({
+          data: drafts.map(product => ({
+            ...product, slug: importSlug(product.name, product.qikinkProductId, taken), description: "", categoryId,
+            images: [], isActive: false,
+          })),
+        });
+      }
+      let updated = 0;
+      for (const design of designs) {
+        const product = byDesign.get(design.qikinkProductId);
+        if (!product || !design.qikinkVariants.length) continue;
+        const result = mergeCatalogVariants(product.qikinkVariants, design.qikinkVariants, design.qikinkProductId);
+        if (!result.changed) continue;
+        await tx.product.update({
+          where: { id: product.id, updatedAt: product.updatedAt }, data: { qikinkVariants: result.variants },
+        });
+        updated++;
+      }
+      return { created: drafts.length, updated };
+    }, { isolationLevel: "Serializable", timeout: 30000 });
+    if (updated) updateTag(catalogTag);
     revalidatePath("/admin/products");
-    return `Imported ${imported.count} draft(s). Skipped ${designs.length - imported.count} existing design(s). Open each draft to review its details and Store SKUs before publishing.`;
-  } catch {
-    return "Could not save these drafts. Check the category and try again.";
+    return `Created ${created} draft(s). Updated options on ${updated} existing design(s). ${designs.length - created - updated} unchanged.`;
+  } catch (error) {
+    return error instanceof VariantImportError ? error.message : "Import could not be saved. Check the category, refresh and try again.";
   }
 }

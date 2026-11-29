@@ -1,3 +1,4 @@
+import { SITE_NAME } from "@/config/site";
 import { auth } from "@/auth";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
@@ -8,8 +9,8 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, PackageOpen } from "lucide-react";
 
 export const metadata = {
-  title: "Order history | RORE CLUB",
-  description: "View your RORE CLUB purchases and open order details.",
+  title: `Order history | ${SITE_NAME}`,
+  description: `View your ${SITE_NAME} purchases and open order details.`,
   robots: { index: false },
 };
 

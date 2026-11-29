@@ -1,3 +1,4 @@
+import { SITE_NAME } from "@/config/site";
 import { auth } from "@/auth";
 import { notFound, redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
@@ -13,7 +14,7 @@ interface OrderPageProps {
 }
 
 export const metadata = {
-  title: "Order details | RORE CLUB",
+  title: `Order details | ${SITE_NAME}`,
   description: "View the items, payment status, and delivery information for your order.",
   robots: { index: false },
 };

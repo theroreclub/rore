@@ -1,3 +1,4 @@
+import { SITE_NAME } from "@/config/site";
 import { getRequestSession } from "@/lib/auth-checks";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
@@ -18,7 +19,7 @@ import { SummaryRing } from "@/components/admin/SummaryRing";
 type Filters = { search?: string; category?: string; status?: string; page?: string };
 
 export const metadata = {
-  title: "Product catalog · Admin | RORE CLUB",
+  title: `Product catalog · Admin | ${SITE_NAME}`,
   description: "Manage products, prices, photos, and Qikink imports.",
   robots: { index: false },
 };

@@ -3,6 +3,7 @@
 import { randomBytes } from "node:crypto";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { freeShippingThreshold } from "@/config/shipping-settings";
 import { calculateShippingFee } from "@/config/shipping";
 import { paymentGateway } from "@/lib/payments/razorpay";
 import { confirmCapturedPayment } from "@/lib/payments/confirm-order";
@@ -50,7 +51,7 @@ export async function createPendingOrder(addressId: string) {
       orderItems.push({ productId: product.id, cartItemId: id, variant, quantity, priceAtPurchase: product.price, qikinkSku: option.sku });
     }
     const subtotal = orderItems.reduce((sum, item) => sum + item.priceAtPurchase * item.quantity, 0);
-    const total = subtotal + calculateShippingFee(subtotal);
+    const total = subtotal + calculateShippingFee(subtotal, freeShippingThreshold);
     const order = await prisma.order.create({
       data: {
         userId, total, shippingAddress: JSON.stringify(shipping.data),

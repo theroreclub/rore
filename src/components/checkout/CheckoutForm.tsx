@@ -1,5 +1,6 @@
 "use client";
 
+import { SITE_NAME } from "@/config/site";
 import { useState } from "react";
 import Script from "next/script";
 import Image from "next/image";
@@ -118,7 +119,7 @@ export function CheckoutForm({
         key: result.keyId,
         amount: result.amount || total,
         currency: result.currency || "INR",
-        name: "RORE CLUB",
+        name: SITE_NAME,
         description: `Streetwear Drop Order #${result.orderId.slice(-8).toUpperCase()}`,
         order_id: result.razorpayOrderId || "",
         prefill: {

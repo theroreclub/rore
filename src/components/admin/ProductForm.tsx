@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { createProduct, updateProduct } from "@/app/actions/admin-products";
 import { AdminProductInput } from "@/lib/validations/admin-product";
 import { getVariants, variantsSchema } from "@/lib/validations/variants";
+import { splitVariant, variantLabelFor } from "@/lib/variant-label";
+import { productSlug } from "@/lib/product-slug";
 import { paiseToRupees } from "@/lib/utils";
 import { ProductImageUploader } from "./ProductImageUploader";
 import Link from "next/link";
@@ -22,6 +24,10 @@ interface ProductFormProps {
     name: string;
     slug: string;
     description: string;
+    fabric: string | null;
+    gsm: number | null;
+    fit: string | null;
+    washCare: string | null;
     price: number; // in paise
     regularPrice: number | null;
     stock: number;
@@ -29,6 +35,7 @@ interface ProductFormProps {
     isActive: boolean;
     images: string[];
     qikinkVariants: unknown;
+    updatedAt: Date;
   };
 }
 
@@ -51,7 +58,9 @@ export function ProductForm({ categories, initialData }: ProductFormProps) {
   const [isActive, setIsActive] = useState(initialData?.isActive ?? true);
   const [images, setImages] = useState<string[]>(initialData?.images || []);
   const [variantRows, setVariantRows] = useState(() =>
-    getVariants(initialData?.qikinkVariants).map(({ label, sku, blankSku }) => [label, sku, blankSku].filter(Boolean).join(" | ")).join("\n")
+    getVariants(initialData?.qikinkVariants).map(({ label, sku, blankSku }) => ({
+      key: sku, ...splitVariant(label), sku, blankSku: blankSku ?? "",
+    }))
   );
 
   const [isSaving, setIsSaving] = useState(false);
@@ -61,36 +70,35 @@ export function ProductForm({ categories, initialData }: ProductFormProps) {
   const handleNameChange = (val: string) => {
     setName(val);
     if (!isSlugManuallyEdited) {
-      const generated = val
-        .toLowerCase()
-        .trim()
-        .replace(/[^a-z0-9\s-]/g, "")
-        .replace(/\s+/g, "-")
-        .replace(/-+/g, "-");
-      setSlug(generated);
+      setSlug(productSlug(val));
     }
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (uploadingPhoto || isSaving) return;
     const variants = variantsSchema.safeParse(
-      variantRows.split("\n").filter((line) => line.trim()).map((line) => {
-        const [label, sku, blankSku, extra] = line.split("|");
-        return { label, sku: extra === undefined ? sku : undefined, blankSku: blankSku?.trim() || undefined };
+      variantRows.map(({ label, colour, size, sku, blankSku }) => {
+        const original = splitVariant(label);
+        const unchanged = original.colour === colour.trim() && original.size === size.trim();
+        return { label: unchanged ? label : variantLabelFor(colour, size), sku, blankSku: blankSku.trim() || undefined };
       })
     );
     if (!variants.success) {
-      setError("Enter each Qikink option as Label | SKU. Labels and SKUs must be unique.");
+      setError("Check that each size and colour combination has a unique label and a valid, unique Qikink Store SKU.");
       return;
     }
     setIsSaving(true);
     setError(null);
 
+    const fields = new FormData(e.currentTarget);
+    const detail = (key: string) => fields.get(key)?.toString().trim() || null;
+    const gsm = detail("gsm");
     const payload: AdminProductInput = {
       name,
       slug,
       description,
+      fabric: detail("fabric"), gsm: gsm ? Number(gsm) : null, fit: detail("fit"), washCare: detail("washCare"),
       priceInRupees: Number(priceInRupees),
       salePriceInRupees: salePrice.trim() ? Number(salePrice) : null,
       stock: Number(stock),
@@ -102,7 +110,7 @@ export function ProductForm({ categories, initialData }: ProductFormProps) {
 
     try {
       const res = isEditing
-        ? await updateProduct(initialData.id, payload)
+          ? await updateProduct(initialData.id, payload, initialData.updatedAt.toISOString())
         : await createProduct(payload);
 
       if (!res.success) {
@@ -148,17 +156,28 @@ export function ProductForm({ categories, initialData }: ProductFormProps) {
       </div>
 
       <div className="grid gap-2 rounded-lg border p-5">
-        <label htmlFor="qikink-variants" className="font-semibold">Qikink product options</label>
-        <p id="qikink-variants-help" className="text-sm text-slate-600">
-          In Qikink Product Variations, copy one option per line as Label | Store SKU | Product SKU. The last field matches the No Stock Report. For a product with one option, use One size as its label.
+        <h2 className="font-semibold">Sizes and colours</h2>
+        <p className="text-sm text-slate-600">
+          Add one row per combination from Qikink Product Variations. Copy its Store SKU for fulfilment and its optional Product SKU for stock reports. For accessories, enter the option name in the size field.
         </p>
-        <textarea
-          id="qikink-variants"
-          aria-describedby="qikink-variants-help"
-          className="min-h-28 rounded-lg border bg-[#fff] p-3 font-mono text-sm"
-          value={variantRows}
-          onChange={(event) => setVariantRows(event.target.value)}
-        />
+        {variantRows.map((row, index) => (
+          <fieldset key={row.key} className="grid gap-2 border-b py-3 sm:grid-cols-2 lg:grid-cols-4">
+            <legend className="sr-only">Option {index + 1}</legend>
+            {([["colour", "Colour"], ["size", "Size or option"], ["sku", "Store SKU"], ["blankSku", "Product SKU"]] as const).map(([field, title]) => (
+              <label key={field} className="grid gap-1 text-sm">{title}
+                <input className="min-w-0 rounded border p-2" required={field === "size" || field === "sku"}
+                  value={row[field]} onChange={event => setVariantRows(rows => rows.map(item =>
+                    item.key === row.key ? { ...item, [field]: event.target.value } : item))} />
+              </label>
+            ))}
+            <button type="button" className="justify-self-start text-sm underline"
+              onClick={() => setVariantRows(rows => rows.filter(item => item.key !== row.key))}>Remove option</button>
+          </fieldset>
+        ))}
+        <button type="button" className="justify-self-start rounded border px-3 py-2 text-sm" onClick={() => {
+          const key = crypto.randomUUID();
+          setVariantRows(rows => [...rows, { key, colour: "", size: "", label: "", sku: "", blankSku: "" }]);
+        }}>Add size or colour</button>
       </div>
 
       {error && (
@@ -220,7 +239,22 @@ export function ProductForm({ categories, initialData }: ProductFormProps) {
           />
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className="grid gap-1 text-sm">Fabric
+              <input name="fabric" maxLength={200} defaultValue={initialData?.fabric ?? ""} className="rounded border bg-white p-2" />
+            </label>
+            <label className="grid gap-1 text-sm">Fabric weight (GSM)
+              <input name="gsm" type="number" min="1" max="2147483647" step="1" defaultValue={initialData?.gsm ?? ""} className="rounded border bg-white p-2" />
+            </label>
+            <label className="grid gap-1 text-sm">Fit
+              <input name="fit" maxLength={200} defaultValue={initialData?.fit ?? ""} className="rounded border bg-white p-2" />
+            </label>
+            <label className="grid gap-1 text-sm">Wash care
+              <textarea name="washCare" maxLength={1000} defaultValue={initialData?.washCare ?? ""} className="rounded border bg-white p-2" />
+            </label>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
           <div>
             <label className="block text-xs font-mono font-bold tracking-wider uppercase text-slate-700 mb-2">
               Regular price (₹) *

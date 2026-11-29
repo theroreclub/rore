@@ -1,4 +1,6 @@
+import { SITE_NAME } from "@/config/site";
 import { Resend } from "resend";
+import { business } from "@/config/business";
 import { formatPrice } from "@/lib/utils";
 import { prisma } from "@/lib/prisma";
 
@@ -47,6 +49,10 @@ function escapeHtml(value: string): string {
     .replaceAll('"', "&quot;").replaceAll("'", "&#39;");
 }
 
+const supportContact = business.email
+  ? `Email <a href="mailto:${escapeHtml(business.email)}">${escapeHtml(business.email)}</a>.`
+  : `Contact ${SITE_NAME} through the contact page on the store.`;
+
 function parseAddress(addr: AddressInfo | string): string {
   if (typeof addr === "string") {
     try {
@@ -65,7 +71,7 @@ function parseAddress(addr: AddressInfo | string): string {
  */
 export async function sendOrderConfirmationEmail(payload: OrderConfirmationPayload) {
   const { orderId, customerName, customerEmail, items, total, shippingAddress } = payload;
-  const fromEmail = process.env.EMAIL_FROM || "RORE CLUB <orders@roreclub.com>";
+  const fromEmail = process.env.EMAIL_FROM?.trim() || business.email;
   const formattedAddress = escapeHtml(parseAddress(shippingAddress));
 
   const itemsHtml = items
@@ -88,12 +94,12 @@ export async function sendOrderConfirmationEmail(payload: OrderConfirmationPaylo
   <html>
     <head>
       <meta charset="utf-8">
-      <title>Order Confirmed // RORE CLUB</title>
+      <title>Order Confirmed // ${SITE_NAME}</title>
     </head>
     <body style="margin: 0; padding: 40px 20px; background-color: #09090b; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #e4e4e7;">
       <div style="max-width: 600px; margin: 0 auto; background-color: #18181b; border: 1px solid #27272a; border-radius: 16px; overflow: hidden; padding: 32px;">
         <div style="text-align: center; border-bottom: 1px solid #27272a; padding-bottom: 24px; margin-bottom: 24px;">
-          <h1 style="color: #ffffff; font-size: 24px; letter-spacing: 0.1em; text-transform: uppercase; margin: 0 0 8px 0; font-weight: 900;">RORE CLUB</h1>
+          <h1 style="color: #ffffff; font-size: 24px; letter-spacing: 0.1em; text-transform: uppercase; margin: 0 0 8px 0; font-weight: 900;">${SITE_NAME}</h1>
           <p style="color: #f43f5e; font-size: 12px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.15em; margin: 0;">ORDER CONFIRMED // RECEIPT</p>
         </div>
 
@@ -122,8 +128,8 @@ export async function sendOrderConfirmationEmail(payload: OrderConfirmationPaylo
         </div>
 
         <div style="border-top: 1px solid #27272a; padding-top: 24px; margin-top: 32px; text-align: center; color: #71717a; font-size: 12px;">
-          <p style="margin: 0;">RORE CLUB Streetwear &bull; Anime Oversized &bull; Accessories</p>
-          <p style="margin: 6px 0 0 0;">If you have any questions, reply to this email or visit roreclub.com.</p>
+          <p style="margin: 0;">${SITE_NAME} Streetwear &bull; Anime Oversized &bull; Accessories</p>
+          <p style="margin: 6px 0 0 0;">Questions about your order? ${supportContact}</p>
         </div>
       </div>
     </body>
@@ -132,15 +138,16 @@ export async function sendOrderConfirmationEmail(payload: OrderConfirmationPaylo
 
   const resend = getResendClient();
 
-  if (!resend) {
+  if (!resend || !fromEmail) {
     return { success: false };
   }
 
   try {
     const data = await resend.emails.send({
       from: fromEmail,
+      replyTo: business.email ?? undefined,
       to: customerEmail,
-      subject: `Order Confirmed: #${orderId.slice(-8).toUpperCase()} - RORE CLUB`,
+      subject: `Order Confirmed: #${orderId.slice(-8).toUpperCase()} - ${SITE_NAME}`,
       html: emailHtml,
     }, { idempotencyKey: `order-confirmed/${orderId}` });
     return { success: !data.error };
@@ -156,7 +163,7 @@ export async function sendOrderConfirmationEmail(payload: OrderConfirmationPaylo
  */
 export async function sendOrderShippedEmail(payload: OrderShippedPayload) {
   const { orderId, customerName, customerEmail, shippingAddress } = payload;
-  const fromEmail = process.env.EMAIL_FROM || "RORE CLUB <orders@roreclub.com>";
+  const fromEmail = process.env.EMAIL_FROM?.trim() || business.email;
   const formattedAddress = escapeHtml(parseAddress(shippingAddress));
 
   const emailHtml = `
@@ -164,12 +171,12 @@ export async function sendOrderShippedEmail(payload: OrderShippedPayload) {
   <html>
     <head>
       <meta charset="utf-8">
-      <title>Your Drop Is On The Way // RORE CLUB</title>
+      <title>Your Drop Is On The Way // ${SITE_NAME}</title>
     </head>
     <body style="margin: 0; padding: 40px 20px; background-color: #09090b; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #e4e4e7;">
       <div style="max-width: 600px; margin: 0 auto; background-color: #18181b; border: 1px solid #27272a; border-radius: 16px; overflow: hidden; padding: 32px;">
         <div style="text-align: center; border-bottom: 1px solid #27272a; padding-bottom: 24px; margin-bottom: 24px;">
-          <h1 style="color: #ffffff; font-size: 24px; letter-spacing: 0.1em; text-transform: uppercase; margin: 0 0 8px 0; font-weight: 900;">RORE CLUB</h1>
+          <h1 style="color: #ffffff; font-size: 24px; letter-spacing: 0.1em; text-transform: uppercase; margin: 0 0 8px 0; font-weight: 900;">${SITE_NAME}</h1>
           <p style="color: #10b981; font-size: 12px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.15em; margin: 0;">ORDER DISPATCHED // ON THE MOVE</p>
         </div>
 
@@ -190,8 +197,8 @@ export async function sendOrderShippedEmail(payload: OrderShippedPayload) {
         </div>
 
         <div style="border-top: 1px solid #27272a; padding-top: 24px; margin-top: 32px; text-align: center; color: #71717a; font-size: 12px;">
-          <p style="margin: 0;">RORE CLUB Streetwear &bull; Anime Oversized &bull; Accessories</p>
-          <p style="margin: 6px 0 0 0;">Questions about tracking? Reach out to us at orders@roreclub.com.</p>
+          <p style="margin: 0;">${SITE_NAME} Streetwear &bull; Anime Oversized &bull; Accessories</p>
+          <p style="margin: 6px 0 0 0;">Questions about tracking? ${supportContact}</p>
         </div>
       </div>
     </body>
@@ -200,15 +207,16 @@ export async function sendOrderShippedEmail(payload: OrderShippedPayload) {
 
   const resend = getResendClient();
 
-  if (!resend) {
+  if (!resend || !fromEmail) {
     return { success: false };
   }
 
   try {
     const data = await resend.emails.send({
       from: fromEmail,
+      replyTo: business.email ?? undefined,
       to: customerEmail,
-      subject: `Your RORE CLUB order has shipped: #${orderId.slice(-8).toUpperCase()}`,
+      subject: `Your ${SITE_NAME} order has shipped: #${orderId.slice(-8).toUpperCase()}`,
       html: emailHtml,
     }, { idempotencyKey: `order-shipped/${orderId}` });
     return { success: !data.error };

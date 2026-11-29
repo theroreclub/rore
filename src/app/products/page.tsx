@@ -1,3 +1,5 @@
+import { SITE_NAME } from "@/config/site";
+import { storeMetadata } from "@/lib/store-metadata";
 import { publicProducts, publicCategories } from "@/lib/public-catalog";
 import { Suspense } from "react";
 import { productSearchParamsSchema } from "@/lib/validations/product";
@@ -11,13 +13,17 @@ interface PageProps {
 
 export async function generateMetadata({ searchParams }: PageProps) {
   const params = await searchParams;
-  if (params.wishlist === "1") return { title: "Wishlist | RORE CLUB", description: "Find the merch you’ve saved to your wishlist." };
+  if (params.wishlist === "1") return { title: `Wishlist | ${SITE_NAME}`, description: "Find the merch you’ve saved to your wishlist.", robots: { index: false } };
   const category = typeof params.category === "string"
-    ? (await publicCategories()).find(item => item.slug === params.category)?.name : undefined;
-  const name = category || (params.search ? "Search merch" : "All merch");
-  return { title: name + " | RORE CLUB", description: category
-    ? "Explore the " + category + " collection from RORE CLUB, printed to order in India."
-    : "Browse anime tees, fandom hoodies, and accessories. Filter the RORE CLUB collection by category or price." };
+    ? (await publicCategories()).find(item => item.slug === params.category) : undefined;
+  const name = category?.name || (params.search ? "Search merch" : "All merch");
+  const description = category
+    ? `Browse the ${category.name} collection from ${SITE_NAME}. Explore designs, colours and sizes printed to order in India.`
+    : `Browse anime tees, fandom hoodies, and accessories. Filter the ${SITE_NAME} collection by category or price.`;
+  return { ...storeMetadata(`${name} | ${SITE_NAME}`, description,
+    category ? `/products?category=${encodeURIComponent(category.slug)}` : "/products"),
+    ...(params.search ? { robots: { index: false } } : {}),
+  };
 }
 
 export default async function ProductsPage({ searchParams }: PageProps) {

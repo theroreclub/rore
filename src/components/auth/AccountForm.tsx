@@ -1,18 +1,18 @@
 "use client";
 
+import { SITE_NAME } from "@/config/site";
 import { useId, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
 import { ArrowRight } from "lucide-react";
 import { signUpUser } from "@/app/actions/auth";
-import { returnPath } from "@/lib/return-path";
 
-export function AccountForm({ signup = false }: { signup?: boolean }) {
-  const params = useSearchParams();
+export function AccountForm({ signup = false, destination = "/", registered = false }: {
+  signup?: boolean; destination?: string; registered?: boolean;
+}) {
   const router = useRouter();
   const passwordId = useId();
-  const destination = returnPath(params.get("callbackUrl"));
   const next = destination === "/" ? "" : "?callbackUrl=" + encodeURIComponent(destination);
   const [visible, setVisible] = useState(false);
   const [error, setError] = useState("");
@@ -45,7 +45,7 @@ export function AccountForm({ signup = false }: { signup?: boolean }) {
   return <section className="account-paper"><div className="account-sheet">
     <h1>{signup ? "Create an account." : "Welcome back."}</h1>
     <p className="account-intro">{signup ? "Save your delivery details and keep your orders in one place." : "Sign in to track your orders and manage your account."}</p>
-    <form onSubmit={submit} aria-busy={pending}>
+    <form method="post" onSubmit={submit} aria-busy={pending}>
       {signup && <label>Full name<input name="name" autoComplete="name" required minLength={2} maxLength={50} /></label>}
       <label>Email address<input name="email" type="email" autoComplete="email" autoCapitalize="none" required /></label>
       <div><label htmlFor={passwordId}>Password</label><div className="account-password">
@@ -55,9 +55,9 @@ export function AccountForm({ signup = false }: { signup?: boolean }) {
       </div>
       {signup && <label>Confirm password<input type={visible ? "text" : "password"} name="confirmPassword" autoComplete="new-password" required /></label>}
       {error && <p role="alert" className="account-alert">{error}</p>}
-      {!signup && !error && params.get("registered") === "1" && <p role="status" className="account-notice">Registration complete. You can now sign in.</p>}
+      {!signup && !error && registered && <p role="status" className="account-notice">Registration complete. You can now sign in.</p>}
       <button type="submit" className="account-submit" disabled={pending}>{pending ? (signup ? "Creating account…" : "Signing in…") : (signup ? "Create account" : "Sign in")}<ArrowRight size={17} /></button>
     </form>
-    <p className="account-switch">{signup ? "Already have an account?" : "New to RORE CLUB?"} <Link href={(signup ? "/login" : "/signup") + next}>{signup ? "Sign in" : "Create an account"}</Link></p>
+    <p className="account-switch">{signup ? "Already have an account?" : `New to ${SITE_NAME}?`} <Link href={(signup ? "/login" : "/signup") + next}>{signup ? "Sign in" : "Create an account"}</Link></p>
   </div></section>;
 }

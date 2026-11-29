@@ -1,3 +1,4 @@
+import { SITE_NAME } from "@/config/site";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { OrderStatus } from "@prisma/client";
@@ -17,7 +18,7 @@ function ordersUrl(status: string, page = 1) {
 }
 
 export const metadata = {
-  title: "Orders · Admin | RORE CLUB",
+  title: `Orders · Admin | ${SITE_NAME}`,
   description: "Review customer orders and fulfillment status.",
   robots: { index: false },
 };

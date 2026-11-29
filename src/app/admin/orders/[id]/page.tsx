@@ -1,3 +1,4 @@
+import { SITE_NAME } from "@/config/site";
 import { getRequestSession } from "@/lib/auth-checks";
 import { notFound, redirect } from "next/navigation";
 import { getAdminOrderById } from "@/app/actions/admin-orders";
@@ -23,7 +24,7 @@ function parseAddressSafely(addressStr: string) {
 }
 
 export const metadata = {
-  title: "Order details · Admin | RORE CLUB",
+  title: `Order details · Admin | ${SITE_NAME}`,
   description: "Review order items and manage fulfillment.",
   robots: { index: false },
 };

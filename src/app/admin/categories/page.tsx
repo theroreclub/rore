@@ -1,11 +1,12 @@
+import { SITE_NAME } from "@/config/site";
 import { getRequestSession } from "@/lib/auth-checks";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { CategoryManager } from "@/components/admin/CategoryManager";
 
 export const metadata = {
-  title: "Categories · Admin | RORE CLUB",
-  description: "Organize your RORE CLUB merchandise collections.",
+  title: `Categories · Admin | ${SITE_NAME}`,
+  description: `Organize your ${SITE_NAME} merchandise collections.`,
   robots: { index: false },
 };
 

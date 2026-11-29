@@ -1,6 +1,7 @@
 import { parse } from "csv-parse/sync";
 import { z } from "zod";
 import { variantsSchema } from "@/lib/validations/variants";
+import { variantLabelFor } from "@/lib/variant-label";
 import { rupeesToPaise } from "@/lib/utils";
 
 const rowSchema = z.object({
@@ -57,7 +58,7 @@ export function readCatalogCsv(text: string) {
     if (product.name !== row.title || product.price !== price) throw new Error(`Row ${index + 2}: use one title and retail price per design.`);
     if (storeSkus.has(row.store_sku)) throw new Error(`Row ${index + 2}: Store SKU already appears in this file.`);
     storeSkus.add(row.store_sku);
-    product.qikinkVariants.push({ label: [row.color, row.size].filter(Boolean).join(" - "), sku: row.store_sku,
+    product.qikinkVariants.push({ label: variantLabelFor(row.color, row.size), sku: row.store_sku,
       ...(row.product_sku ? { blankSku: row.product_sku } : {}), environment: "live" });
     products.set(row.qikink_product_id, product);
   }
@@ -65,4 +66,24 @@ export function readCatalogCsv(text: string) {
     if (!variantsSchema.safeParse(product.qikinkVariants).success) throw new Error(`Check option labels and SKUs for design ${product.qikinkProductId}. Each design supports 100 unique options.`);
   }
   return Array.from(products.values());
+}
+
+type Variant = z.infer<typeof variantsSchema>[number];
+
+export class VariantImportError extends Error {}
+
+export function mergeCatalogVariants(stored: unknown, incoming: Variant[], designId: string) {
+  const parsed = variantsSchema.safeParse(stored);
+  if (!parsed.success) throw new VariantImportError(`Review the existing options for design ${designId} before importing.`);
+  const bySku = new Map(parsed.data.map(option => [option.sku, option]));
+  for (const option of incoming) {
+    const existing = bySku.get(option.sku);
+    if (existing && (existing.label !== option.label || existing.environment === "sandbox")) {
+      throw new VariantImportError(`A Store SKU for design ${designId} already has a different mapping. Review it in the product editor.`);
+    }
+    bySku.set(option.sku, { ...existing, ...option });
+  }
+  const merged = variantsSchema.safeParse(Array.from(bySku.values()));
+  if (!merged.success) throw new VariantImportError(`Design ${designId} has duplicate option labels or exceeds the option limit. Review its mappings in the editor.`);
+  return { variants: merged.data, changed: JSON.stringify(parsed.data) !== JSON.stringify(merged.data) };
 }

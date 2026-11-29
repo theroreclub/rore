@@ -1,6 +1,7 @@
+import { SITE_NAME } from "@/config/site";
 import Link from "next/link";
 
-export const metadata = { title: "Page not found | RORE CLUB", description: "Find your way back to the RORE CLUB store or browse all merch." };
+export const metadata = { title: `Page not found | ${SITE_NAME}`, description: `Find your way back to the ${SITE_NAME} store or browse all merch.` };
 
 export default function NotFound() {
   return <section className="account-paper"><div className="account-sheet missing-page">

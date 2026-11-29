@@ -1,17 +1,17 @@
-import type { Metadata } from "next";
+import { storeMetadata } from "@/lib/store-metadata";
+import { SITE_NAME } from "@/config/site";
 import Link from "next/link";
+import { SupportEmail } from "@/components/layout/BusinessContact";
 
-export const metadata: Metadata = {
-  title: "Privacy policy | RORE CLUB",
-  description: "How RORE CLUB handles your account, payment and delivery information.",
-};
+export const metadata = storeMetadata(`Privacy policy | ${SITE_NAME}`,
+  `How ${SITE_NAME} handles your account, payment and delivery information.`, "/privacy");
 
 export default function PrivacyPage() {
   return (
     <div className="privacy-page">
       <article aria-labelledby="privacy-title">
         <h1 id="privacy-title">Privacy policy</h1>
-        <p>RORE CLUB uses the details you share with us to run your account, take payment and get your made-to-order merch to you.</p>
+        <p>{SITE_NAME} uses the details you share with us to run your account, take payment and get your made-to-order merch to you.</p>
 
         <h2>Your account and shopping bag</h2>
         <p>When you register, we store your name, email address and a protected hash of your password. We use cookies to keep you signed in. While you shop as a guest, your browser stores your bag on your device. Clearing this site’s browser data removes the guest bag. When you sign in, we can save your bag with your account.</p>
@@ -24,7 +24,7 @@ export default function PrivacyPage() {
         <p>We keep order and transaction records for order history, delivery queries, payment disputes and accounting. Removing a saved address from your account does not remove the delivery details attached to an order you already placed.</p>
 
         <h2>Your choices and requests</h2>
-        <p>You can manage saved addresses in <Link href="/account">My account</Link> and view purchases in your <Link href="/account/orders">order history</Link>. To ask about information we hold about you, or to request a correction or deletion, email <a href="mailto:orders@roreclub.com">orders@roreclub.com</a> from the address you used to shop. Include your order number if the request concerns a purchase.</p>
+        <p>You can manage saved addresses in <Link href="/account">My account</Link> and view purchases in your <Link href="/account/orders">order history</Link>. To ask about information we hold about you, or to request a correction or deletion, email <SupportEmail /> from the address you used to shop. Include your order number if the request concerns a purchase.</p>
       </article>
     </div>
   );

@@ -1,3 +1,4 @@
+import { SITE_NAME } from "../src/config/site.ts";
 import fs from 'fs';
 import path from 'path';
 
@@ -41,7 +42,7 @@ for (const p of products) {
   <rect x="20" y="20" width="560" height="560" fill="none" stroke="${p.accent}" stroke-width="1.5" stroke-opacity="0.25" stroke-dasharray="8 4" />
   
   <!-- Brand logo mark -->
-  <text x="40" y="60" fill="#9ca3af" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="700" letter-spacing="3">RORE CLUB // 2026</text>
+  <text x="40" y="60" fill="#9ca3af" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="700" letter-spacing="3">${SITE_NAME} // 2026</text>
   <circle cx="550" cy="55" r="5" fill="${p.accent}" />
 
   <!-- Center Graphic Silhouette -->

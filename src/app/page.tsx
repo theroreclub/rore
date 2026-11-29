@@ -7,11 +7,18 @@ import { Suspense } from "react";
 import { publicProducts } from "@/lib/public-catalog";
 import { featuredSlugs } from "@/lib/preview-catalog";
 
+import { categoryLabel } from "@/config/categories";
+import { SITE_NAME } from "@/config/site";
+import { storeMetadata } from "@/lib/store-metadata";
+
+export const metadata = storeMetadata(`${SITE_NAME} | Anime Merch & Streetwear`,
+  "Shop anime-inspired graphic tees, hoodies and fandom accessories. Made to order and shipped across India.", "/");
+
 const collections = [
-  { label: "Anime", slug: "anime-oversized", image: "/images/products/shibuya-ghost-tee.webp" },
-  { label: "Streetwear", slug: "streetwear", image: "/images/products/hollow-mask-acid-wash-tee.webp" },
-  { label: "Accessories", slug: "accessories", image: "/images/products/kanji-distressed-cap.webp" },
-  { label: "Fandom", slug: "fandom", image: "/images/products/arcade-night-tee.webp" },
+  { slug: "anime-oversized", image: "/images/products/shibuya-ghost-tee.webp" },
+  { slug: "streetwear", image: "/images/products/hollow-mask-acid-wash-tee.webp" },
+  { slug: "accessories", image: "/images/products/kanji-distressed-cap.webp" },
+  { slug: "fandom", image: "/images/products/arcade-night-tee.webp" },
 ];
 
 async function FeaturedProducts() {
@@ -43,7 +50,7 @@ export default function HomePage() {
         <div className="drop-hero-shade" />
         <div className="store-shell drop-hero-content">
           <h1 id="drop-title" className="display-type">Off the<br /> <em>page.</em></h1>
-          <p className="drop-intro">Washed graphic tees, mecha hoodies, and embroidered caps.</p>
+          <p className="drop-intro">Washed graphic tees, oversized hoodies and everyday accessories.</p>
           <div className="drop-actions">
             <Link href="/products" className="drop-button drop-button-primary">Shop the drop</Link>
             <Link href="#collections" className="drop-button drop-button-outline">Explore collections</Link>
@@ -75,7 +82,7 @@ export default function HomePage() {
           {collections.map((collection) => (
             <Link key={collection.slug} href={`/products?category=${collection.slug}`} className="collection-tile">
               <Image src={collection.image} alt="" fill sizes="(max-width: 640px) 100vw, 33vw" />
-              <h3 className="display-type">{collection.label}</h3>
+              <h3 className="display-type">{categoryLabel(collection.slug, collection.slug)}</h3>
             </Link>
           ))}
         </div>

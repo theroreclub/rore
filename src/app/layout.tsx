@@ -1,3 +1,5 @@
+import { SITE_NAME } from "@/config/site";
+import { storeOrigin } from "@/lib/store-metadata";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Barlow_Condensed, Geist, Geist_Mono } from "next/font/google";
@@ -24,7 +26,8 @@ const display = Barlow_Condensed({
 });
 
 export const metadata: Metadata = {
-  title: "RORE CLUB | Anime Merch & Streetwear",
+  metadataBase: new URL(storeOrigin),
+  title: `${SITE_NAME} | Anime Merch & Streetwear`,
   description: "Shop anime-inspired graphic tees, hoodies and fandom accessories. Made to order and shipped across India.",
 };
 
@@ -42,7 +45,7 @@ export default function RootLayout({
         <Providers>
           <div className="relative z-10 flex min-h-screen flex-col">
             <Suspense fallback={null}><StorefrontOnly><Header /></StorefrontOnly></Suspense>
-            <main className="site-main flex-1">{children}</main>
+            <main className="site-main flex-1"><Suspense fallback={null}>{children}</Suspense></main>
             <Suspense fallback={null}><StorefrontOnly><Footer /></StorefrontOnly></Suspense>
           </div>
         </Providers>

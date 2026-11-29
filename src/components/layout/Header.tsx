@@ -1,18 +1,17 @@
 "use client";
 
+import { SITE_NAME, brandFirstWord, brandRemainingWords } from "@/config/site";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { Heart, Menu, Search, ShoppingBag, UserRound, X } from "lucide-react";
 import { useCart } from "@/context/CartContext";
+import { shopCategories } from "@/config/categories";
 
 const navigation = [
   { label: "Shop All", href: "/products" },
-  { label: "Anime", href: "/products?category=anime-oversized" },
-  { label: "Streetwear", href: "/products?category=streetwear" },
-  { label: "Fandom", href: "/products?category=fandom" },
-  { label: "Accessories", href: "/products?category=accessories" },
+  ...shopCategories.map(({ slug, label }) => ({ label, href: `/products?category=${slug}` })),
 ];
 
 export function Header() {
@@ -40,7 +39,7 @@ export function Header() {
       <header className="store-header">
         <div className="store-shell header-inner">
           <button className="header-icon mobile-menu" aria-label="Open menu" aria-haspopup="dialog" aria-controls="shop-menu" onClick={() => menu.current?.showModal()}><Menu /></button>
-          <Link href="/" className="store-logo display-type" aria-label="RORE CLUB home">RORE<span>CLUB</span><i aria-hidden="true">.</i></Link>
+          <Link href="/" className="store-logo display-type" aria-label={`${SITE_NAME} home`}>{brandFirstWord}<span>{brandRemainingWords}</span><i aria-hidden="true">.</i></Link>
           <nav aria-label="Shop" className="store-navigation">
             {navigation.map((item) => <Link key={item.href} href={item.href}>{item.label}</Link>)}
           </nav>
@@ -48,9 +47,9 @@ export function Header() {
             <Link className="header-icon" href="/products?wishlist=1" aria-label="Wishlist"><Heart /></Link>
             <button className="header-icon" aria-label="Search merch" onClick={() => search.current?.showModal()}><Search /></button>
             <Link className="header-icon header-account" aria-label={session ? "My account" : "Sign in"} href={session ? "/account" : "/login"}><UserRound /></Link>
-            <Link className="header-icon" aria-label={`Bag with ${itemCount} items`} href="/cart">
-              <ShoppingBag />
-              <span className="bag-count">{itemCount}</span>
+            <Link className="header-icon" aria-label={`Shopping bag, ${itemCount} ${itemCount === 1 ? "item" : "items"}`} href="/cart">
+              <ShoppingBag aria-hidden="true" />
+              <span className="bag-count" aria-hidden="true">{itemCount}</span>
             </Link>
           </div>
         </div>
@@ -74,7 +73,7 @@ export function Header() {
       </dialog>
       <dialog id="shop-menu" ref={menu} className="store-dialog store-menu-dialog" aria-labelledby="menu-title">
         <div className="store-dialog-heading">
-          <h2 id="menu-title">Shop RORE CLUB</h2>
+          <h2 id="menu-title">Shop {SITE_NAME}</h2>
           <button className="header-icon" aria-label="Close menu" onClick={() => menu.current?.close()}><X /></button>
         </div>
         <nav aria-label="Mobile shop navigation">

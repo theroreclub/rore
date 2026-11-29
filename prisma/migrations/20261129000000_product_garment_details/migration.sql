@@ -1,0 +1,5 @@
+ALTER TABLE "Product"
+  ADD COLUMN "fabric" TEXT,
+  ADD COLUMN "gsm" INTEGER,
+  ADD COLUMN "fit" TEXT,
+  ADD COLUMN "washCare" TEXT;

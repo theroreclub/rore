@@ -106,6 +106,7 @@ export async function createProduct(input: AdminProductInput) {
         slug,
         description,
         ...catalogPrices(priceInRupees, parsed.data.salePriceInRupees),
+        fabric: parsed.data.fabric, gsm: parsed.data.gsm, fit: parsed.data.fit, washCare: parsed.data.washCare,
         stock,
         categoryId,
         isActive,
@@ -128,7 +129,7 @@ export async function createProduct(input: AdminProductInput) {
 /**
  * Updates an existing product.
  */
-export async function updateProduct(id: string, input: AdminProductInput) {
+export async function updateProduct(id: string, input: AdminProductInput, editedAt?: string) {
   await requireAdminSession();
 
   const parsed = adminProductSchema.safeParse(input);
@@ -160,6 +161,9 @@ export async function updateProduct(id: string, input: AdminProductInput) {
 
   try {
     const current = await prisma.product.findUniqueOrThrow({ where: { id }, select: { updatedAt: true, qikinkVariants: true, qikinkProductId: true } });
+    if (editedAt && current.updatedAt.toISOString() !== editedAt) {
+      return { success: false, error: "This product changed while you were editing it. Reload to see its latest sizes and details." };
+    }
     if (isActive && current.qikinkProductId && !qikinkVariants.length) {
       return { success: false, error: "Add the Qikink Store SKU for each option before publishing." };
     }
@@ -171,6 +175,7 @@ export async function updateProduct(id: string, input: AdminProductInput) {
         slug,
         description,
         ...catalogPrices(priceInRupees, parsed.data.salePriceInRupees),
+        fabric: parsed.data.fabric, gsm: parsed.data.gsm, fit: parsed.data.fit, washCare: parsed.data.washCare,
         stock,
         categoryId,
         isActive,

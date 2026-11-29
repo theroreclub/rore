@@ -13,14 +13,14 @@ export function QikinkCatalogImport({ categories }: { categories: { id: string; 
           If Qikink lists a price range, choose a retail price in the editor.
         </p>
         <p className="text-sm text-slate-700">
-          To include variant SKUs in the import, use the{" "}
-          <a href="/qikink-import-template.csv" download className="underline">variant CSV template</a>.
+          To add sizes or colours to new or existing designs, fill in the{" "}
+          <a href="/qikink-import-template.csv" download className="underline">variant CSV template</a> with one Qikink Store SKU per combination. Existing designs keep their prices, photos and other options.
         </p>
         <label>Category <select className="block bg-slate-50 p-2" name="categoryId" required>
           {categories.map(category => <option key={category.id} value={category.id}>{category.name}</option>)}
         </select></label>
         <label>Design CSV <input className="block mt-1" name="file" type="file" accept=".csv,text/csv" required /></label>
-        <button className="drop-button drop-button-primary justify-self-start" disabled={pending}>{pending ? "Importing…" : "Import as drafts"}</button>
+        <button className="drop-button drop-button-primary justify-self-start" disabled={pending}>{pending ? "Importing…" : "Import designs and options"}</button>
         {message && <p role="status">{message}</p>}
       </form>
   );

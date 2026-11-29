@@ -29,7 +29,7 @@ export interface VerifiedCartItem extends GuestCartLine {
 
 const cartProductSelect = {
   id: true, name: true, slug: true, price: true, stock: true, images: true,
-  isActive: true, qikinkVariants: true,
+  isActive: true, qikinkProductId: true, qikinkVariants: true,
 } as const;
 
 function verifyLine(line: Required<GuestCartLine>, product: CartProductData & { qikinkVariants?: unknown }, id: string) {
@@ -74,7 +74,7 @@ export async function addToDatabaseCart(productId: string, quantity: number, var
     const userId = session.user.id;
     const product = await prisma.product.findUnique({
       where: { id: productId, isActive: true },
-      select: { stock: true, qikinkVariants: true },
+      select: { stock: true, qikinkProductId: true, qikinkVariants: true },
     });
     const limit = product ? getCartItemLimit(product, variant) : 0;
     if (!limit) return { success: false, error: "This option is unavailable." };
@@ -110,7 +110,7 @@ export async function updateDatabaseCartQuantity(productId: string, quantity: nu
 
     const product = await prisma.product.findUnique({
       where: { id: productId, isActive: true },
-      select: { stock: true, qikinkVariants: true },
+      select: { stock: true, qikinkProductId: true, qikinkVariants: true },
     });
     const limit = product ? getCartItemLimit(product, variant) : 0;
     if (!limit) return { success: false, error: "This option is unavailable." };

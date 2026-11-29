@@ -5,8 +5,15 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   devIndicators: false,
   poweredByHeader: false,
+  async rewrites() {
+    return { beforeFiles: [{
+      source: "/products/qikink-:designId(\\d+)",
+      destination: "/legacy-products/:designId",
+    }], afterFiles: [], fallback: [] };
+  },
   async headers() {
-    return [{
+    const privatePages = ["/login", "/signup", "/account/:path*", "/orders/:path*", "/checkout/:path*"];
+    return [...privatePages.map(source => ({ source, headers: [{ key: "X-Robots-Tag", value: "noindex" }] })), {
       source: "/:path*",
       headers: [
         { key: "Content-Security-Policy", value: "frame-ancestors 'none'; object-src 'none'; base-uri 'self'" },

@@ -1,9 +1,10 @@
+import { SITE_NAME } from "../src/config/site";
 import { PrismaClient } from "@prisma/client";
 
 const prisma = new PrismaClient();
 
 async function main() {
-  console.log("🌱 Starting database seeding for Rore Club...");
+  console.log(`🌱 Starting database seeding for ${SITE_NAME}...`);
 
   const catStreetwear = await prisma.category.upsert({
     where: { slug: "streetwear" },
@@ -76,7 +77,7 @@ async function main() {
     {
       name: "Monolith Heavy Crewneck",
       slug: "heavyweight-crewneck",
-      description: "Minimalist brutalist crewneck sweatshirt crafted from custom 400 GSM loopback cotton. Tonal micro-embroidered Rore Club insignia on chest and double-needle needlework throughout.",
+      description: `Minimalist brutalist crewneck sweatshirt crafted from custom 400 GSM loopback cotton. Tonal micro-embroidered ${SITE_NAME} insignia on chest and double-needle needlework throughout.`,
       price: 199900, // ₹1,999.00
       stock: 18,
       images: ["/images/products/heavyweight-crewneck.svg"],
@@ -138,7 +139,7 @@ async function main() {
       isActive: true,
     },
     {
-      name: "Rore Club Kanji Distressed Cap",
+      name: `${SITE_NAME} Kanji Distressed Cap`,
       slug: "kanji-distressed-cap",
       description: "Low-profile 6-panel unstructured dad hat with custom hand-distressed brim abrasions and high-relief Japanese kanji 3D embroidery.",
       price: 89900, // ₹899.00
@@ -160,7 +161,7 @@ async function main() {
     {
       name: "Folded Ribbed Knit Beanie",
       slug: "ribbed-knit-beanie",
-      description: "Chunky ribbed knit acrylic beanie with double-folded cuff and woven rubberized Rore Club cyber badge. Keeps warmth locked in without losing its shape.",
+      description: `Chunky ribbed knit acrylic beanie with double-folded cuff and woven rubberized ${SITE_NAME} cyber badge. Keeps warmth locked in without losing its shape.`,
       price: 69900, // ₹699.00
       stock: 50,
       images: ["/images/products/ribbed-knit-beanie.svg"],

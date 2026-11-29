@@ -1,9 +1,8 @@
-export const previewCategories = [
-  { id: "preview-anime", slug: "anime-oversized", name: "Anime" },
-  { id: "preview-streetwear", slug: "streetwear", name: "Streetwear" },
-  { id: "preview-accessories", slug: "accessories", name: "Accessories" },
-  { id: "preview-fandom", slug: "fandom", name: "Fandom" },
-];
+import { categoryLabel } from "@/config/categories";
+
+export const previewCategories = ["anime-oversized", "streetwear", "accessories", "fandom"].map(slug => ({
+  id: `preview-${slug.split("-")[0]}`, slug, name: categoryLabel(slug, slug),
+}));
 
 export const featuredSlugs = [
   "shibuya-ghost-tee",
@@ -27,6 +26,7 @@ export const previewProducts = samples.map(({ name, price, category, description
   name,
   price,
   regularPrice: null,
+  fabric: null, gsm: null, fit: null, washCare: null,
   description,
   stock: 10,
   images: [`/images/products/${featuredSlugs[index]}.webp`],

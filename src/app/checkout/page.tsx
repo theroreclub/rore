@@ -1,6 +1,8 @@
+import { SITE_NAME } from "@/config/site";
 import { auth } from "@/auth";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import { freeShippingThreshold } from "@/config/shipping-settings";
 import { calculateShippingFee } from "@/config/shipping";
 import { CheckoutForm } from "@/components/checkout/CheckoutForm";
 import Link from "next/link";
@@ -10,8 +12,8 @@ import { getQikinkConfig } from "@/lib/qikink/client";
 import { paymentGateway } from "@/lib/payments/razorpay";
 
 export const metadata = {
-  title: "Checkout | RORE CLUB",
-  description: "Select a delivery address and complete your RORE CLUB order.",
+  title: `Checkout | ${SITE_NAME}`,
+  description: `Select a delivery address and complete your ${SITE_NAME} order.`,
   robots: { index: false },
 };
 
@@ -59,7 +61,7 @@ export default async function CheckoutPage() {
     subtotal += item.product.price * item.quantity;
   }
 
-  const shippingFee = calculateShippingFee(subtotal);
+  const shippingFee = calculateShippingFee(subtotal, freeShippingThreshold);
   const total = subtotal + shippingFee;
   const qikink = getQikinkConfig();
   const key = paymentGateway.getKeyId();

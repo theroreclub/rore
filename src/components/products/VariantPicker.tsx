@@ -1,5 +1,7 @@
 "use client";
 
+import { splitVariant } from "@/lib/variant-label";
+
 const sizing = ["XXS", "XS", "S", "M", "L", "XL", "XXL", "2XL", "3XL", "4XL", "5XL"];
 const swatches: Record<string, string> = {
   white: "#ffffff", black: "#171717", "off white": "#eee7d5", "navy blue": "#202c46",
@@ -7,10 +9,7 @@ const swatches: Record<string, string> = {
 };
 
 export function splitVariants(labels: string[]) {
-  return labels.map(label => {
-    const pair = /^(.+)\s+(?:-|\/)\s+(.+)$/.exec(label);
-    return { label, colour: pair?.[1].trim() ?? "", size: pair?.[2].trim() ?? label };
-  });
+  return labels.map(splitVariant);
 }
 
 function Choices({ title, values, selected, onChange, disabled = [], colours = false }: {

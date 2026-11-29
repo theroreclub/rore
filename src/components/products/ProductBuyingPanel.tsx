@@ -2,10 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Check, Minus, Plus, ShoppingBag, Truck } from "lucide-react";
+import { Check, Minus, Plus, ShoppingBag } from "lucide-react";
 import { useCart } from "@/context/CartContext";
-import { SHIPPING_CONFIG } from "@/config/shipping";
-import { formatPrice } from "@/lib/utils";
 import { ProductPrice } from "./ProductPrice";
 import { splitVariants, VariantPicker } from "./VariantPicker";
 
@@ -102,10 +100,6 @@ export function ProductBuyingPanel({ product, options, preview }: ProductBuyingP
         </p>
       )}
       {preview && <p className="text-sm text-shop-muted">Sample product. Checkout is disabled in the storefront preview.</p>}
-      <div className="flex items-center gap-2 border-t pt-5 text-sm text-shop-ink">
-        <Truck className="size-5 text-shop-wine" />
-        Printed to order · Free shipping over {formatPrice(SHIPPING_CONFIG.FREE_SHIPPING_THRESHOLD)}
-      </div>
     </div>
   );
 }

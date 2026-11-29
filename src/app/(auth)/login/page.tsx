@@ -1,11 +1,12 @@
-import { Suspense } from "react";
-import { AccountForm } from "@/components/auth/AccountForm";
+import { SITE_NAME } from "@/config/site";
+import { AccountPage } from "@/components/auth/AccountPage";
 
 export const metadata = {
-  title: "Sign in | RORE CLUB",
-  description: "Sign in to RORE CLUB to manage your account, delivery addresses, and orders.",
+  title: `Sign in | ${SITE_NAME}`,
+  robots: { index: false },
+  description: `Sign in to ${SITE_NAME} to manage your account, delivery addresses, and orders.`,
 };
 
-export default function Page() {
-  return <Suspense fallback={<div className="account-paper" role="status">Loading account form…</div>}><AccountForm /></Suspense>;
+export default function Page({ searchParams }: PageProps<"/login">) {
+  return <AccountPage searchParams={searchParams} />;
 }

@@ -1,10 +1,11 @@
+import { SITE_NAME } from "@/config/site";
 import Link from "next/link";
 import { ArrowUpRight, Plus, PackageCheck, ShoppingBag } from "lucide-react";
 import { getAdminDashboardMetrics } from "@/app/actions/admin-orders";
 import { formatPrice } from "@/lib/utils";
 
 export const metadata = {
-  title: "Admin overview | RORE CLUB",
+  title: `Admin overview | ${SITE_NAME}`,
   description: "View store revenue, recent orders, and items that need attention.",
   robots: { index: false },
 };

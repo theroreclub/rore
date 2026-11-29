@@ -1,3 +1,4 @@
+import { SITE_NAME } from "@/config/site";
 import { auth, signOut } from "@/auth";
 import { redirect } from "next/navigation";
 import { getUserAddresses } from "@/app/actions/address";
@@ -6,8 +7,8 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, Package } from "lucide-react";
 
 export const metadata = {
-  title: "My account | RORE CLUB",
-  description: "Manage your RORE CLUB profile, delivery addresses, and order history.",
+  title: `My account | ${SITE_NAME}`,
+  description: `Manage your ${SITE_NAME} profile, delivery addresses, and order history.`,
   robots: { index: false },
 };
 

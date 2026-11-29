@@ -18,10 +18,10 @@ export function getVariants(value: unknown) {
   return parsed.success ? parsed.data : [];
 }
 
-export function getCartItemLimit(product: { stock: number; qikinkVariants?: unknown }, variant: string) {
+export function getCartItemLimit(product: { stock: number; qikinkProductId?: string | null; qikinkVariants?: unknown }, variant: string) {
   const options = getVariants(product.qikinkVariants);
   if (options.length) return options.some((option) => option.label === variant && !option.unavailable) ? 20 : 0;
-  return variant ? 0 : Math.min(product.stock, 20);
+  return variant || product.qikinkProductId ? 0 : Math.min(product.stock, 20);
 }
 
 export function getAvailableVariants(value: unknown) {
