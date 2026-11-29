@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { connection } from "next/server";
-import { ProductGrid } from "@/components/products/ProductGrid";
+import { ArrivalRack } from "@/components/products/ArrivalRack";
 import { Suspense } from "react";
 import { publicProducts } from "@/lib/public-catalog";
 import { featuredSlugs } from "@/lib/preview-catalog";
@@ -30,7 +30,11 @@ async function FeaturedProducts() {
   const featured = products
     .sort((a, b) => b.stock - a.stock || rank(a.slug) - rank(b.slug))
     .slice(0, 4);
-  return <ProductGrid products={featured} />;
+  return <ArrivalRack products={featured.map(({ id, slug, name, price, regularPrice, stock, images, category }) => ({
+    id, slug, name, price, regularPrice, stock,
+    image: images[0] || "/images/products/placeholder.svg",
+    category: category ? categoryLabel(category.slug, category.name) : "New arrivals",
+  }))} />;
 }
 
 export default function HomePage() {
