@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Check, Minus, Plus, ShoppingBag } from "lucide-react";
 import { useCart } from "@/context/CartContext";
@@ -23,10 +24,12 @@ interface ProductBuyingPanelProps {
   };
   options: string[];
   preview: boolean;
+  buyNow: boolean;
   reviewSummary: React.ReactNode;
 }
 
-export function ProductBuyingPanel({ product, options, preview, reviewSummary }: ProductBuyingPanelProps) {
+export function ProductBuyingPanel({ product, options, preview, buyNow, reviewSummary }: ProductBuyingPanelProps) {
+  const router = useRouter();
   const { addItem, items, isLoading } = useCart();
   const variants = splitVariants(options);
   const separated = variants.length > 0 && variants.every(option => option.colour);
@@ -53,7 +56,10 @@ export function ProductBuyingPanel({ product, options, preview, reviewSummary }:
         success: result.success,
         text: result.success ? "Added to your bag." : result.error || "Unable to add this item.",
       });
-      if (result.success) setQuantity(1);
+      if (result.success) {
+        setQuantity(1);
+        if (buyNow) router.push("/checkout");
+      }
     } catch {
       setFeedback({ success: false, text: "Unable to add this item. Try again." });
     } finally {
@@ -62,7 +68,7 @@ export function ProductBuyingPanel({ product, options, preview, reviewSummary }:
   }
 
   return (
-    <div className="space-y-6 py-2">
+    <div id="purchase-options" className="scroll-mt-24 space-y-6 py-2">
       {product.category && (
         <Link className="store-text-link" href={`/products?category=${product.category.slug}`}>{product.category.name}</Link>
       )}
@@ -85,7 +91,7 @@ export function ProductBuyingPanel({ product, options, preview, reviewSummary }:
           </div>
           <button className="drop-button drop-button-primary flex-1 gap-2 disabled:cursor-not-allowed disabled:opacity-55" type="button"
             disabled={adding || isLoading || (options.length > 0 && !variant)} onClick={addToBag}>
-            <ShoppingBag className="size-4" />{adding ? "Adding…" : options.length && !variant ? (separated ? "Choose a size" : "Choose an option") : "Add to bag"}
+            <ShoppingBag className="size-4" />{adding ? "Adding…" : options.length && !variant ? (separated ? "Choose a size" : "Choose an option") : buyNow ? "Continue to checkout" : "Add to bag"}
           </button>
           <WishlistHeart id={product.id} name={product.name} inline />
         </div>

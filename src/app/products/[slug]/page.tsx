@@ -14,6 +14,7 @@ import { getReviews, ReviewSection, RatingSummary } from "@/components/products/
 
 interface ProductPageProps {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ intent?: string | string[] }>;
 }
 
 const getProduct = cache(async (slug: string) => {
@@ -29,11 +30,12 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
     `/products/${product.slug}`, product.images[0]);
 }
 
-export default async function ProductDetailPage({ params }: ProductPageProps) {
+export default async function ProductDetailPage({ params, searchParams }: ProductPageProps) {
   const { slug } = await params;
   const product = await getProduct(slug);
   if (!product) notFound();
   const reviews = await getReviews(product.id);
+  const purchaseIntent = (await searchParams).intent === "buy";
   const preview = !process.env.DATABASE_URL;
   const { id, name, description, price, regularPrice, stock, images, category, options } = product;
   const liveCatalogInSandbox = process.env.QIKINK_MODE === "sandbox" && product.liveVariants;
@@ -59,7 +61,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
       <div className="grid items-start gap-8 lg:grid-cols-[1.15fr_1fr] lg:gap-14">
         <ProductGallery images={product.images} name={product.name} />
         <div>
-          <ProductBuyingPanel key={id} product={{ id, slug, name, description, price, regularPrice, stock, images, category }} options={options} preview={preview} reviewSummary={<RatingSummary reviews={reviews} />} />
+          <ProductBuyingPanel buyNow={purchaseIntent && !preview && !liveCatalogInSandbox} key={id} product={{ id, slug, name, description, price, regularPrice, stock, images, category }} options={options} preview={preview} reviewSummary={<RatingSummary reviews={reviews} />} />
           {liveCatalogInSandbox && <p className="mt-4 text-sm text-shop-ink">You can save this item to your bag. Checkout opens when the store goes live.</p>}
           <ProductAccordions description={description} fabric={product.fabric} gsm={product.gsm} fit={product.fit} washCare={product.washCare} />
         </div>

@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { publicProducts } from "@/lib/public-catalog";
 import { featuredSlugs } from "@/lib/preview-catalog";
 
+import { topwearStyle, topwearStyles } from "@/config/topwear";
 import { categoryLabel } from "@/config/categories";
 import { SITE_NAME } from "@/config/site";
 import { storeMetadata } from "@/lib/store-metadata";
@@ -30,11 +31,34 @@ async function FeaturedProducts() {
   const featured = products
     .sort((a, b) => b.stock - a.stock || rank(a.slug) - rank(b.slug))
     .slice(0, 4);
-  return <ArrivalRack products={featured.map(({ id, slug, name, price, regularPrice, stock, images, category }) => ({
-    id, slug, name, price, regularPrice, stock,
+  return <ArrivalRack products={featured.map(({ id, slug, name, stock, images, category }) => ({
+    id, slug, name, stock,
     image: images[0] || "/images/products/placeholder.svg",
     category: category ? categoryLabel(category.slug, category.name) : "New arrivals",
   }))} />;
+}
+
+async function Topwear() {
+  await connection();
+  const products = (await publicProducts()).map(product => ({ product, style: topwearStyle(product) }));
+  const groups = topwearStyles.flatMap(style => {
+    const pieces = products.filter(item => item.style === style.slug);
+    return pieces.length ? [{ ...style, count: pieces.length, image: pieces[0].product.images[0] }] : [];
+  });
+  if (!groups.length) return null;
+  return <section id="topwear" className="store-shell store-section" aria-labelledby="topwear-title">
+    <div className="store-section-heading"><h2 id="topwear-title" className="display-type">Topwear</h2></div>
+    <div className="grid grid-cols-2 gap-x-4 gap-y-6 lg:grid-cols-4">
+      {groups.map(group => <Link key={group.slug} href={`/products?topwear=${group.slug}`} className="group block">
+        <div className="relative aspect-square overflow-hidden bg-[#f2eee8]">
+          <Image src={group.image || "/images/products/placeholder.svg"} alt="" fill
+            sizes="(max-width:1023px) 46vw, 24vw" className="object-contain transition-transform group-hover:scale-[1.03] motion-reduce:transition-none" />
+        </div>
+        <h3 className="mt-3 font-bold">{group.label}</h3>
+        <span className="text-sm text-shop-muted">{group.count} {group.count === 1 ? "piece" : "pieces"}</span>
+      </Link>)}
+    </div>
+  </section>;
 }
 
 export default function HomePage() {
@@ -61,13 +85,15 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section id="featured-drops" className="store-shell store-section">
-        <div className="store-section-heading">
+      <section id="featured-drops" className="store-section">
+        <div className="store-shell store-section-heading">
           <h2 className="display-type">New arrivals</h2>
           <Link href="/products" className="store-text-link">View all merch</Link>
         </div>
         <Suspense fallback={<div className="min-h-48" aria-label="Loading new arrivals" />}><FeaturedProducts /></Suspense>
       </section>
+
+      <Suspense fallback={null}><Topwear /></Suspense>
 
       <section id="collections" className="store-shell store-section collections-section">
         <div className="store-section-heading">

@@ -144,16 +144,9 @@ body {
 }
 .merch-card-image { position: relative; aspect-ratio: 1.04; overflow: hidden; background: var(--store-surface); }
 .merch-card-status { position: absolute; top: 8px; left: 8px; padding: 4px 8px; font-size: .75rem; background: var(--store-ink); }
-.merch-card-body { padding: 13px 14px 17px; }
-.merch-card-body p { color: var(--store-muted); font-size: .75rem; margin-bottom: 4px; }
 .merch-card-body h3 { color: inherit; font-size: .94rem; font-weight: 750; line-height: 1.35; }
-.merch-card-body > span { display: inline-block; margin-top: 8px; color: var(--store-tint); font-size: .9375rem; font-weight: 700; }
 .store-section .merch-card { background: transparent; color: var(--store-ink); border: 0; }
-.store-section .merch-card-body { padding-inline: 0; border-bottom: 1px solid var(--store-rule); }
-.store-section .merch-card-body p { color: var(--store-caption); }
-.store-section .merch-card-body > span { color: var(--store-crimson); font-weight: 550; }
 .store-section .merch-card-status { color: var(--store-paper); }
-.store-section .merch-card:hover h3 { text-decoration: underline; text-underline-offset: .2em; }
 .collection-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 17px; }
 .collection-tile { isolation: isolate; position: relative; min-height: 214px; overflow: hidden; display: flex; align-items: end; padding: 21px; }
 .collection-tile::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg,#300a0de8,transparent 82%); }
@@ -212,7 +205,6 @@ body {
   .store-section { padding-top: 40px; }
   .store-section-heading { margin-bottom: 15px; }
   .merch-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
-  .merch-card-body { padding: 9px 9px 13px; }
   .collection-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
   .collection-tile { min-height: 145px; padding: 12px; }
   .collection-tile h3 { font-size: clamp(22px, 6vw, 31px); }
@@ -271,8 +263,6 @@ body {
 .shop-page .merch-card:hover { border-color: #aa7772; }
 .shop-page .merch-card-image { background: #eee4d8; }
 .shop-page .merch-card-status { color: var(--store-paper); }
-.shop-page .merch-card-body p { color: var(--store-caption); }
-.shop-page .merch-card-body > span { color: var(--store-crimson); }
 .shop-page .variant-choice > span { background: #fffbf5; border-color: #bda79b; }
 .shop-page .variant-choice input:checked + span { color: var(--store-paper); background: var(--store-crimson); border-color: var(--store-crimson); }
 .shop-page :is(h1,h2).display-type { color: var(--store-crimson); }
@@ -321,4 +311,34 @@ body {
 @media (max-width: 480px) {
   .shop-dropdown summary span, .header-utilities a[aria-label="Wishlist"] { display: none; }
   .header-inner { gap: 2px; }
+}
+
+.merch-card-image { aspect-ratio: 4 / 5; }
+.merch-card-image img { transition: transform .4s ease; }
+.merch-card-body {
+  position: absolute; inset: auto 0 0; pointer-events: none;
+  padding: 32px 14px 14px; color: #fffaf2;
+  background: linear-gradient(transparent, rgb(28 13 14 / 88%) 48%);
+  opacity: 0; transform: translateY(4px); transition: opacity .2s, transform .25s;
+}
+.merch-card-body > span { margin-top: 4px; font-weight: 650; }
+.merch-details-toggle { display: none; }
+.merch-card:has(:focus-visible) .merch-card-body,
+.merch-card[data-details="true"] .merch-card-body { opacity: 1; transform: none; }
+.merch-card:has(:focus-visible) .merch-card-image img,
+.merch-card[data-details="true"] .merch-card-image img { transform: scale(1.12); }
+@media (hover: hover) and (pointer: fine) {
+  .merch-card:hover .merch-card-body { opacity: 1; transform: none; }
+  .merch-card:hover .merch-card-image img { transform: scale(1.12); }
+}
+@media (any-pointer: coarse), (hover: none) {
+  .merch-details-toggle {
+    display: block; position: absolute; top: 7px; left: 7px; min-height: 44px;
+    padding: 0 10px; border-radius: 24px; background: var(--store-paper); color: var(--store-ink);
+    border: 1px solid var(--store-rule); font-size: .8rem;
+  }
+  .merch-card-status { top: 58px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .merch-card-body, .merch-card-image img { transition: none; }
 }
