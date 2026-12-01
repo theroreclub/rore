@@ -1,6 +1,7 @@
 "use client";
 
-import { SITE_NAME, brandFirstWord, brandRemainingWords } from "@/config/site";
+import { BrandLogo } from "@/components/layout/BrandLogo";
+import { SITE_NAME } from "@/config/site";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -61,7 +62,7 @@ export function Header() {
               <Link href={session ? "/account" : "/login"}>{session ? "My account" : "Sign in"}</Link>
             </nav>
           </details>
-          <Link href="/" className="store-logo display-type" aria-label={`${SITE_NAME} home`}>{brandFirstWord}<span>{brandRemainingWords}</span><i aria-hidden="true">.</i></Link>
+          <Link href="/" className="store-logo" aria-label={`${SITE_NAME} home`}><BrandLogo /></Link>
           <div className="header-utilities">
             <Link className="header-icon" href="/products?wishlist=1" aria-label="Wishlist"><Heart /></Link>
             <button className="header-icon" aria-label="Search merch" onClick={() => search.current?.showModal()}><Search /></button>

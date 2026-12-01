@@ -7,7 +7,7 @@
 .admin-shell :focus-visible { outline:2px solid #5d957e; outline-offset:2px; }
 .admin-sidebar { grid-column:1; grid-row:1/3; display:flex; flex-direction:column; align-self:start; position:sticky; top:0; height:100svh; padding:30px 13px 16px; background:#101a20; color:#dce2df; }
 .admin-brand { display:flex; align-items:center; gap:9px; padding:0 10px; font:800 28px/.95 var(--font-display),sans-serif; letter-spacing:-.025em; color:#fff3e5; }
-.admin-brand svg { stroke:#e3a3a7; } .admin-brand span { margin-left:-9px; color:#e3a3a7; }
+.admin-brand .brand-art { width: 36px; max-width: 100%; }
 .admin-sidebar nav { display:grid; gap:3px; margin-top:42px; }
 .admin-sidebar nav a { display:flex; align-items:center; gap:12px; color:#b1bcbf; padding:10px 12px; border-radius:5px; font-weight:500; font-size:13px; }
 .admin-sidebar nav a:hover { background:#202b31; }

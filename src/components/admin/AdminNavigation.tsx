@@ -1,9 +1,10 @@
 "use client";
 
+import { BrandLogo } from "@/components/layout/BrandLogo";
 import { SITE_NAME } from "@/config/site";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight, Grid2X2, Layers3, LayoutDashboard, Package, ShoppingBag, Store } from "lucide-react";
+import { ArrowUpRight, Grid2X2, LayoutDashboard, Package, ShoppingBag, Store } from "lucide-react";
 
 const sections = [
   { label: "Overview", href: "/admin", icon: LayoutDashboard },
@@ -17,7 +18,7 @@ export function AdminNavigation({ email }: { email: string }) {
   const current = sections.find(section => section.href !== "/admin" && path.startsWith(section.href)) ?? sections[0];
   return <>
     <aside className="admin-sidebar">
-      <Link href="/admin" aria-label={`${SITE_NAME} admin overview`} className="admin-brand"><Layers3 aria-hidden="true" size={26} />{SITE_NAME}<span>.</span></Link>
+      <Link href="/admin" aria-label={`${SITE_NAME} admin overview`} className="admin-brand"><BrandLogo /></Link>
       <nav aria-label="Admin navigation">{sections.map(({ href, label, icon: Icon }) =>
         <Link key={href} href={href} aria-current={href === current.href ? "page" : undefined}><Icon size={17} />{label}</Link>
       )}</nav>

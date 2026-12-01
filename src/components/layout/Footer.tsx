@@ -1,4 +1,6 @@
-import { SITE_NAME, brandFirstWord, brandRemainingWords } from "@/config/site";
+import { BrandLogo } from "@/components/layout/BrandLogo";
+import { SITE_NAME } from "@/config/site";
+import Image from "next/image";
 import Link from "next/link";
 import { cacheLife } from "next/cache";
 import { business } from "@/config/business";
@@ -30,7 +32,7 @@ export function Footer() {
       <div className="store-shell">
         <div className="store-footer-top">
           <div className="footer-brand">
-            <Link href="/" className="footer-label display-type" aria-label={`${SITE_NAME} home`}>{SITE_NAME}.</Link>
+            <Link href="/" className="footer-label" aria-label={`${SITE_NAME} home`}><BrandLogo /></Link>
             <p>Anime and fandom merch,<br /><em>printed to order.</em></p>
             <address className="mt-4 grid gap-1 break-words text-sm not-italic">
               <strong>{business.name}</strong>{business.address !== "[BUSINESS_ADDRESS]" && <span>{business.address}</span>}
@@ -53,7 +55,7 @@ export function Footer() {
             </nav>
           ))}
         </div>
-        <div className="footer-imprint display-type" aria-hidden="true"><span>{brandFirstWord}</span><span>{brandRemainingWords}<b>.</b></span></div>
+        <div className="footer-imprint" aria-hidden="true"><Image src="/brand/rore-club.svg" width={1334} height={96} alt="" className="brand-art" unoptimized /></div>
         <div className="store-copyright">
           <Copyright />
           <nav className="footer-contact" aria-label="Contact and policies">

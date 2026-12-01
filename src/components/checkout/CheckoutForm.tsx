@@ -24,6 +24,7 @@ interface RazorpayOptions {
   currency: string;
   name: string;
   description: string;
+  image: string;
   order_id: string;
   prefill?: {
     name?: string;
@@ -120,6 +121,7 @@ export function CheckoutForm({
         amount: result.amount || total,
         currency: result.currency || "INR",
         name: SITE_NAME,
+        image: new URL("/brand/rore-mark.png", window.location.origin).href,
         description: `Streetwear Drop Order #${result.orderId.slice(-8).toUpperCase()}`,
         order_id: result.razorpayOrderId || "",
         prefill: {
