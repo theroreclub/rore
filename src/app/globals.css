@@ -165,7 +165,7 @@ body {
 .store-footer-top h2 { margin-bottom: 9px; font-weight: 650; }
 .store-footer-top nav a { padding-block: 5px; color: #dbc8c2; }
 .store-footer nav a:hover, .store-copyright a:hover { text-decoration: underline; text-underline-offset: .25em; }
-.footer-imprint { aspect-ratio: 1334 / 96; margin: clamp(32px, 4.8vw, 76px) 0 20px; overflow: hidden; position: relative; opacity: .24; }
+.footer-imprint { aspect-ratio: 902 / 96; margin: clamp(32px, 4.8vw, 76px) 0 20px; overflow: hidden; position: relative; opacity: .24; }
 .footer-imprint .brand-art { position: absolute; bottom: 0; filter: brightness(0) invert(1); }
 .store-copyright { display: flex; justify-content: space-between; align-items: center; gap: 16px; border-top: 1px solid #fff0dc2b; padding-block: 15px 20px; font-size: .8125rem; color: #cdb6b2; }
 .store-copyright a { padding-block: 5px; }
@@ -338,4 +338,13 @@ body {
 }
 @media (prefers-reduced-motion: reduce) {
   .merch-card-body, .merch-card-image img { transition: none; }
+}
+
+#navigation-progress { position: fixed; inset: 0 0 auto; height: 4px; overflow: hidden; pointer-events: none; z-index: 999; }
+#navigation-progress > span, #navigation-progress::after { position: absolute; inset: 0; background: #e49d73; transform-origin: left; }
+#navigation-progress > span { opacity: 0; }
+body:has([data-route-pending]) #navigation-progress::after { content: ""; animation: route-progress 1.2s ease-in-out infinite; }
+@keyframes route-progress { from { transform: translateX(-35%) scaleX(.35); } to { transform: translateX(100%) scaleX(.35); } }
+@media (prefers-reduced-motion: reduce) {
+  body:has([data-route-pending]) #navigation-progress::after { animation: none; }
 }

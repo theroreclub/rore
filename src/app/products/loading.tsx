@@ -2,7 +2,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
 
 export default function ProductsLoading() {
   return (
-    <div className="shop-page max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8">
+    <div data-route-pending className="shop-page max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8">
       {/* Header Skeleton */}
       <div className="space-y-3">
         <Skeleton className="h-4 w-28 rounded-full bg-white/[0.08]" />

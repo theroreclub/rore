@@ -1,6 +1,6 @@
 "use client";
 
-import { createElement, useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
@@ -14,48 +14,22 @@ type Arrival = {
 
 const garmentImages = new Set(["63901054", "63916648", "64564198", "64564474"]);
 
-function garmentAsset(image: string) {
+function arrivalImage(image: string) {
   const id = /^\/images\/products\/qikink-(\d+)\.webp$/.exec(image)?.[1];
-  return id && garmentImages.has(id) ? `/images/rack/${id}` : null;
-}
-
-function GarmentModel({ asset, name }: { asset: string; name: string }) {
-  const host = useRef<HTMLDivElement>(null);
-  const [ready, setReady] = useState(false);
-  useEffect(() => {
-    const node = host.current;
-    if (!node) return;
-    let mounted = true;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      observer.disconnect();
-      import("@google/model-viewer").then(() => {
-        if (mounted) setReady(true);
-      }).catch(() => {});
-    });
-    observer.observe(node);
-    return () => { mounted = false; observer.disconnect(); };
-  }, []);
-  const poster = <Image src={asset + ".webp"} alt={name} fill sizes="(max-width:650px) 60vw, (max-width:1200px) 58vw, 740px" />;
-  return <div ref={host} className="rack-model">
-    {ready ? createElement("model-viewer", {
-      src: asset + ".glb", alt: name + ", drag to turn", "camera-controls": true,
-      "disable-zoom": true, "disable-pan": true, "interaction-prompt": "none",
-      "camera-orbit": "-12deg 88deg 94%", "min-camera-orbit": "-65deg 75deg 94%",
-      "max-camera-orbit": "65deg 100deg 94%", "shadow-intensity": "0", exposure: "1.12",
-    }, <span slot="poster" className="rack-poster">{poster}</span>) : poster}
-  </div>;
+  return id && garmentImages.has(id) ? `/images/rack/${id}.webp` : image;
 }
 
 export function ArrivalRack({ products }: { products: Arrival[] }) {
-  const [selected, select] = useState(0);
+  const [{ selected, previous, direction }, select] = useState({ selected: 0, previous: -1, direction: 1 });
   const touch = useRef<{ x: number; y: number } | null>(null);
   const item = products[selected] ?? products[0];
   if (!item) return <p>New arrivals will appear here as they drop.</p>;
   const count = products.length;
-  const step = (direction: number) => select(index => (index + direction + count) % count);
+  const step = (direction: number) => select(current => ({
+    previous: current.selected, selected: (current.selected + direction + count) % count, direction,
+  }));
 
-  return <div className="arrival-showcase">
+  return <div className="arrival-showcase" data-direction={direction}>
     <div className="arrival-slide store-shell">
       <div className="arrival-object" role="group" aria-label="New arrival carousel"
         onTouchStart={event => {
@@ -71,18 +45,11 @@ export function ArrivalRack({ products }: { products: Arrival[] }) {
           const dx = point.clientX - start.x;
           if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(point.clientY - start.y) * 1.5) step(dx < 0 ? 1 : -1);
         }}>
-        {products.map((product, index) => {
-          const distance = (index - selected + count) % count;
-          const position = distance === 0 ? "front" : distance === 1 ? "right" : distance === count - 1 ? "left" : "back";
-          const asset = garmentAsset(product.image);
-          return <div key={product.id} className="arrival-card" data-position={position} inert={position === "back"}>
-            {asset && position === "front" ? <GarmentModel asset={asset} name={product.name} /> :
-              <Image src={asset ? asset + ".webp" : product.image} alt={position === "front" ? product.name : ""}
-                fill sizes="(max-width:650px) 50vw, 550px" />}
-            {(position === "left" || position === "right") && <button type="button"
-              aria-label={`Show ${product.name}`} onClick={() => select(index)} />}
-          </div>;
-        })}
+        {products.map((piece, index) => (
+          <Image key={piece.id} src={arrivalImage(piece.image)} alt={index === selected ? piece.name : ""}
+            data-slide={index === selected ? (previous < 0 ? "initial" : "enter") : index === previous ? "exit" : "hidden"}
+            fill sizes="(max-width:767px) calc(100vw - 32px), (max-width:1200px) 58vw, 740px" />
+        ))}
       </div>
       <div className="arrival-info">
         <div key={item.id} className="arrival-copy">

@@ -42,6 +42,7 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} ${display.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
+        <div id="navigation-progress" aria-hidden="true"><span /></div>
         <Providers>
           <div className="relative z-10 flex min-h-screen flex-col">
             <Suspense fallback={null}><StorefrontOnly><Header /></StorefrontOnly></Suspense>

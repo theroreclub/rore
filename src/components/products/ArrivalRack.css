@@ -11,10 +11,8 @@
   gap: clamp(12px, 2.5vw, 40px);
   padding: clamp(12px, 1.5vw, 24px) clamp(12px, 2.5vw, 36px);
 }
-.arrival-object { position: relative; height: clamp(390px, 46vw, 690px); }
+.arrival-object { position: relative; height: clamp(390px, 46vw, 690px); touch-action: pan-y; overflow: hidden; }
 .arrival-object img { object-fit: contain; }
-.rack-model, .rack-model model-viewer, .rack-poster { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: transparent; }
-.rack-model model-viewer { --poster-color: transparent; --progress-bar-height: 0; touch-action: pan-y; }
 .arrival-info { min-width: 0; padding-block: 20px; }
 .arrival-category { color: #684638; font-size: .85rem; }
 .arrival-info h3 { font: normal clamp(2.2rem, 4.7vw, 5rem)/.98 Georgia, serif; letter-spacing: -.048em; margin: .24em 0 .4em; text-wrap: balance; }
@@ -28,40 +26,29 @@
 .arrival-paging button:hover, .arrival-actions button:hover { background: #fff0dc; }
 .arrival-paging button:active { transform: scale(.94); }
 .arrival-paging { justify-content: flex-start; margin-top: 26px; font-variant-numeric: tabular-nums; font-size: .82rem; }
-@media (max-width: 650px) {
-  .arrival-slide { padding: 12px 8px 6px; gap: 8px; }
-  .arrival-object { height: clamp(245px, 69vw, 395px); }
-  .arrival-info h3 { font-size: clamp(1.45rem, 5.7vw, 2.3rem); }
-  .arrival-category { font-size: .75rem; }
-  .arrival-actions { gap: 8px; flex-wrap: wrap; }
-  .arrival-paging { padding-bottom: 14px; }
-}
-@media (prefers-reduced-motion: reduce) {
+@media (max-width: 767px) {
+  .arrival-slide { grid-template-columns: minmax(0, 1fr); padding: 18px 0 24px; gap: 16px; }
+  .arrival-object { height: clamp(340px, 115vw, 590px); }
+  .arrival-info { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; padding: 0; }
+  .arrival-copy { width: 100%; }
+  .arrival-info h3 { font-size: clamp(1.9rem, 7vw, 2.8rem); margin-bottom: 0; }
+  .arrival-actions, .arrival-paging { gap: 8px; margin-top: 0; }
+  .arrival-paging { margin-left: auto; }
 }
 
 .arrival-buy { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:0 1.25em; background:#790b13; color:#fff0dc; font-weight:700; }
 .arrival-buy:hover { background:#57080e; }
 
-.arrival-object { isolation:isolate; perspective:1100px; touch-action:pan-y; }
-.arrival-card {
-  position:absolute; inset:3% 12%;
-
-  transition:transform .55s cubic-bezier(.22,.8,.22,1), opacity .42s ease;
-}
-.arrival-card[data-position="front"] { z-index:3; transform:translateZ(0); }
-.arrival-card[data-position="left"] { z-index:2; transform:translateX(-26%) rotateY(20deg) rotate(-5deg) scale(.82); }
-.arrival-card[data-position="right"] { z-index:2; transform:translateX(26%) rotateY(-20deg) rotate(5deg) scale(.82); }
-.arrival-card[data-position="back"] { z-index:1; transform:scale(.7); opacity:0; }
-.arrival-card button { position:absolute; inset:0; width:100%; cursor:pointer; }
-.arrival-card:has(:focus-visible) { outline:2px solid #790b13; outline-offset:2px; }
 .arrival-copy { animation:arrival-detail-in .32s ease-out; }
 @keyframes arrival-detail-in { from { opacity:.25; transform:translateY(5px); } }
-@media(max-width:650px) {
-  .arrival-slide { grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); }
-  .arrival-card { inset:3% 7%; }
-  .arrival-paging { gap:3px; margin-top:12px; padding:0; flex-wrap:wrap; }
-}
+.arrival-showcase { --slide-offset: 100%; }
+.arrival-showcase[data-direction="-1"] { --slide-offset: -100%; }
+.arrival-object img[data-slide="hidden"] { visibility: hidden; }
+.arrival-object img[data-slide="enter"] { animation: garment-in .58s cubic-bezier(.22,.75,.22,1) both; }
+.arrival-object img[data-slide="exit"] { animation: garment-out .48s ease-in-out both; }
+@keyframes garment-in { from { transform: translateX(var(--slide-offset)); opacity: .25; } }
+@keyframes garment-out { to { transform: translateX(calc(-1 * var(--slide-offset))); opacity: 0; } }
 @media(prefers-reduced-motion:reduce) {
-  .arrival-card { transition:none; }
-  .arrival-copy { animation:none; }
+  .arrival-object img[data-slide], .arrival-copy { animation:none; }
+  .arrival-object img[data-slide="exit"] { visibility:hidden; }
 }
