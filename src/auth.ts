@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { loginSchema } from "@/lib/validations/auth";
 import { authConfig } from "./auth.config";
 import { allowAuthAttempt } from "@/lib/auth-attempts";
+import { credentialVersion } from "@/lib/credential-version";
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
   ...authConfig,
@@ -42,6 +43,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           name: user.name,
           email: user.email,
           role: user.role,
+          credentialVersion: credentialVersion(hash),
         };
       },
     }),

@@ -11,11 +11,14 @@ export default function Page() {
     <div className="privacy-page"><article>
       <h1>Contact {SITE_NAME}</h1>
       <h2>Customer support</h2>
-      <p>Email <SupportEmail /> or reach us on WhatsApp at <WhatsApp />. For an existing purchase, include your order number and the email you used at checkout. For sizing help, include the product name and colour.</p>
-      <h2>Business address</h2>
-      <p>{business.name}<br />{business.address}</p>
+      {business.email && <p>Email <SupportEmail /></p>}
+      {business.whatsapp && <p>WhatsApp <WhatsApp /></p>}
+      {!business.email && !business.whatsapp && <p>Message us on <a href="https://www.instagram.com/theroreclub/">Instagram</a>.</p>}
+      <p>For an existing purchase, include your order number. For sizing help, include the product name and colour.</p>
+      {business.address && <><h2>Business address</h2><p>{business.name && <>{business.name}<br /></>}{business.address}</p></>}
       <h2>Raise a grievance</h2>
-      <p>Grievance officer: {business.grievanceOfficer}. Include your order reference, a description of the issue and the outcome you are seeking.</p>
+      {business.grievanceOfficer && <p>Grievance officer: {business.grievanceOfficer}</p>}
+      <p>Contact customer support above with your order reference, the issue and the outcome you are seeking.</p>
     </article></div>
   );
 }

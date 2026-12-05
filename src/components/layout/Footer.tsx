@@ -35,7 +35,7 @@ export function Footer() {
             <Link href="/" className="footer-label" aria-label={`${SITE_NAME} home`}><BrandLogo /></Link>
             <p>Anime and fandom merch,<br /><em>printed to order.</em></p>
             <address className="mt-4 grid gap-1 break-words text-sm not-italic">
-              <strong>RORECLUB</strong>{business.address !== "[BUSINESS_ADDRESS]" && <span>{business.address}</span>}
+              <strong>RORECLUB</strong>{business.address && <span>{business.address}</span>}
               <Link href="/contact" className="mt-2 font-semibold">Contact us</Link>
               <div className="flex gap-2">
                 {business.email && <a href={`mailto:${business.email}`} className="footer-channel" aria-label="Email us" title="Email us"><Mail size={20} aria-hidden="true" /></a>}

@@ -24,7 +24,7 @@ export interface VerifyPaymentParams {
 }
 
 export interface PaymentGatewayService {
-  createOrder(params: CreateGatewayOrderParams): Promise<GatewayOrderResult>;
+  ensureOrder(params: CreateGatewayOrderParams, retry: boolean): Promise<GatewayOrderResult>;
   verifyPaymentSignature(params: VerifyPaymentParams): boolean;
   verifyWebhookSignature(rawBody: string, signature: string): boolean;
 }

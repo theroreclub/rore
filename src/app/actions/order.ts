@@ -1,6 +1,7 @@
 "use server";
 
 import { randomBytes } from "node:crypto";
+import type { Prisma } from "@prisma/client";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { freeShippingThreshold } from "@/config/shipping-settings";
@@ -24,7 +25,7 @@ export async function createPendingOrder(addressId: string) {
 
     const [address, cartItems] = await Promise.all([
       prisma.address.findFirst({ where: { id: addressId, userId } }),
-      prisma.cartItem.findMany({ where: { userId }, include: { product: true } }),
+      prisma.cartItem.findMany({ where: { userId }, include: { product: true }, orderBy: { id: "asc" } }),
     ]);
     if (!address) return { success: false, error: "Select a delivery address." };
     if (!cartItems.length) return { success: false, error: "Your bag is empty." };
@@ -39,7 +40,7 @@ export async function createPendingOrder(addressId: string) {
       return { success: false, error: "Enter an Indian shipping address with a 6-digit PIN code and a valid Indian mobile number." };
     }
 
-    const orderItems = [];
+    const orderItems: Prisma.OrderItemUncheckedCreateWithoutOrderInput[] = [];
     for (const { product, quantity, id, variant } of cartItems) {
       const option = getVariants(product.qikinkVariants).find(({ label }) => label === variant);
       if (!product.isActive || !option || quantity < 1 || quantity > getCartItemLimit(product, variant)) {
@@ -52,24 +53,48 @@ export async function createPendingOrder(addressId: string) {
     }
     const subtotal = orderItems.reduce((sum, item) => sum + item.priceAtPurchase * item.quantity, 0);
     const total = subtotal + calculateShippingFee(subtotal, freeShippingThreshold);
-    const order = await prisma.order.create({
-      data: {
-        userId, total, shippingAddress: JSON.stringify(shipping.data),
-        qikinkEnvironment: qikink.environment, qikinkNumber: `r${randomBytes(7).toString("hex")}`,
-        orderItems: { create: orderItems },
-      },
+    const snapshot = { userId, total, shippingAddress: JSON.stringify(shipping.data), qikinkEnvironment: qikink.environment };
+    const { order, reused } = await prisma.$transaction(async tx => {
+      // Serialize checkout starts for this customer, including simultaneous requests from different tabs.
+      const locked = await tx.$queryRaw<{ id: string; updatedAt: Date }[]>`
+        SELECT id, "updatedAt" FROM "CartItem" WHERE "userId" = ${userId} ORDER BY id FOR UPDATE
+      `;
+      if (locked.length !== cartItems.length || locked.some((row, index) =>
+        row.id !== cartItems[index].id || row.updatedAt.getTime() !== cartItems[index].updatedAt.getTime())) {
+        throw new Error("The bag changed during checkout.");
+      }
+      const pending = await tx.order.findMany({
+        where: { ...snapshot, status: "PENDING", paymentId: null, orderItems: { some: { cartItemId: orderItems[0].cartItemId } } },
+        orderBy: { createdAt: "desc" },
+        select: { id: true, razorpayOrderId: true, orderItems: { orderBy: { cartItemId: "asc" } } },
+      });
+      const existing = pending.find(candidate => candidate.orderItems.length === orderItems.length &&
+        candidate.orderItems.every((saved, index) => {
+          const item = orderItems[index];
+          return saved.cartItemId === item.cartItemId && saved.productId === item.productId &&
+            saved.variant === item.variant && saved.quantity === item.quantity &&
+            saved.priceAtPurchase === item.priceAtPurchase && saved.qikinkSku === item.qikinkSku;
+        }));
+      if (existing) return { order: existing, reused: true };
+      const created = await tx.order.create({
+        data: { ...snapshot, qikinkNumber: `r${randomBytes(7).toString("hex")}`, orderItems: { create: orderItems } },
+        select: { id: true, razorpayOrderId: true },
+      });
+      return { order: created, reused: false };
     });
 
-    const gatewayOrder = await paymentGateway.createOrder({
-      amount: total, currency: "INR", receipt: order.id, notes: { orderId: order.id },
-    });
-    await prisma.order.update({
-      where: { id: order.id }, data: { razorpayOrderId: gatewayOrder.orderId },
-    });
+    let razorpayOrderId = order.razorpayOrderId;
+    if (!razorpayOrderId) {
+      const gatewayOrder = await paymentGateway.ensureOrder({
+        amount: total, currency: "INR", receipt: order.id, notes: { orderId: order.id },
+      }, reused);
+      razorpayOrderId = gatewayOrder.orderId;
+      await prisma.order.update({ where: { id: order.id }, data: { razorpayOrderId } });
+    }
 
     return {
-      success: true, orderId: order.id, razorpayOrderId: gatewayOrder.orderId,
-      amount: gatewayOrder.amount, currency: gatewayOrder.currency, keyId,
+      success: true, orderId: order.id, razorpayOrderId,
+      amount: total, currency: "INR", keyId,
       userEmail: shipping.data.email, userName: shipping.data.fullName, userPhone: shipping.data.phone,
     };
   } catch {

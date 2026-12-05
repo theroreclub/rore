@@ -1,7 +1,8 @@
 import { topwearStyle, topwearStyles } from "@/config/topwear";
 import { SITE_NAME } from "@/config/site";
 import { storeMetadata } from "@/lib/store-metadata";
-import { publicProducts, publicCategories } from "@/lib/public-catalog";
+import { catalogTag, publicProducts, publicCategories } from "@/lib/public-catalog";
+import { cacheLife, cacheTag } from "next/cache";
 import { Suspense } from "react";
 import { productSearchParamsSchema } from "@/lib/validations/product";
 import { ProductGrid } from "@/components/products/ProductGrid";
@@ -29,9 +30,21 @@ export async function generateMetadata({ searchParams }: PageProps) {
 }
 
 export default async function ProductsPage({ searchParams }: PageProps) {
-  // Await searchParams in Next.js 15+ App Router
   const rawParams = await searchParams;
+  if (!["wishlist", "category", "search", "sort", "topwear"].some(key => rawParams[key])) {
+    return <AllMerch />;
+  }
+  return <CatalogListing params={rawParams} />;
+}
 
+async function AllMerch() {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(catalogTag);
+  return <CatalogListing params={{}} />;
+}
+
+async function CatalogListing({ params: rawParams }: { params: Awaited<PageProps["searchParams"]> }) {
   // Validate parameters with Zod on the server
   const parsedParams = productSearchParamsSchema.safeParse({
     category: typeof rawParams.category === "string" ? rawParams.category : undefined,
@@ -58,10 +71,10 @@ export default async function ProductsPage({ searchParams }: PageProps) {
 
   // Active Category Name for title
   const activeCategoryObj = categories.find((c) => c.slug === category);
+  const cards = products.map(({ id, name, slug, price, regularPrice, stock, images }) => ({
+    id, name, slug, price, regularPrice, stock, images: images.slice(0, 1),
+  }));
   if (rawParams.wishlist === "1") {
-    const cards = products.map(({ id, name, slug, price, regularPrice, stock, images, category }) => ({
-      id, name, slug, price, regularPrice, stock, images, category,
-    }));
     return <div className="shop-page store-shell py-8 sm:py-12 space-y-8">
       <h1 className="display-type text-5xl uppercase sm:text-7xl">Wishlist</h1>
       <WishlistGrid products={cards} />
@@ -101,7 +114,7 @@ export default async function ProductsPage({ searchParams }: PageProps) {
           )}
         </div>
 
-        <ProductGrid products={products} />
+        <ProductGrid products={cards} prioritizeFirstRow />
       </div>
     </div>
   );

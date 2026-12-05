@@ -15,8 +15,8 @@ async function main() {
     process.exit(1);
   }
 
-  if (!password || password.length < 8) {
-    console.error("❌ Error: Password must be at least 8 characters long.");
+  if (password.length < 8 || bcrypt.truncates(password)) {
+    console.error("Password must be at least 8 characters and at most 72 UTF-8 bytes.");
     console.log("Usage: npx tsx prisma/create-admin.ts <email> <password> [name]");
     process.exit(1);
   }

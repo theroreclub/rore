@@ -49,9 +49,9 @@ export function AccountForm({ signup = false, destination = "/", registered = fa
       {signup && <label>Full name<input name="name" autoComplete="name" required minLength={2} maxLength={50} /></label>}
       <label>Email address<input name="email" type="email" autoComplete="email" autoCapitalize="none" required /></label>
       <div><label htmlFor={passwordId}>Password</label><div className="account-password">
-        <input id={passwordId} name="password" type={visible ? "text" : "password"} autoComplete={signup ? "new-password" : "current-password"} required minLength={signup ? 8 : undefined} maxLength={signup ? 100 : undefined} aria-describedby={signup ? passwordId + "-hint" : undefined}/>
+        <input id={passwordId} name="password" type={visible ? "text" : "password"} autoComplete={signup ? "new-password" : "current-password"} required minLength={signup ? 8 : undefined} aria-describedby={signup ? passwordId + "-hint" : undefined}/>
         <button type="button" aria-label={visible ? "Hide password" : "Show password"} aria-pressed={visible} onClick={() => setVisible(!visible)}>{visible ? "Hide" : "Show"}</button></div>
-        {signup && <small id={passwordId + "-hint"}>Use at least 8 characters.</small>}
+        {signup && <small id={passwordId + "-hint"}>Use at least 8 characters and at most 72 UTF-8 bytes.</small>}
       </div>
       {signup && <label>Confirm password<input type={visible ? "text" : "password"} name="confirmPassword" autoComplete="new-password" required /></label>}
       {error && <p role="alert" className="account-alert">{error}</p>}

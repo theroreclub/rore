@@ -17,7 +17,7 @@ export interface GridProduct {
     } | null;
 }
 
-export function ProductGrid({ products }: { products: GridProduct[] }) {
+export function ProductGrid({ products, prioritizeFirstRow = false }: { products: GridProduct[]; prioritizeFirstRow?: boolean }) {
   if (products.length === 0) {
     return (
       <div className="glass flex flex-col items-center justify-center py-20 px-6 text-center rounded-md max-w-lg mx-auto">
@@ -40,8 +40,8 @@ export function ProductGrid({ products }: { products: GridProduct[] }) {
 
   return (
     <div className="merch-grid">
-      {products.map((product) => (
-        <ProductCard key={product.id} product={product} />
+      {products.map((product, index) => (
+        <ProductCard key={product.id} product={product} eager={prioritizeFirstRow && index < 2} />
       ))}
     </div>
   );

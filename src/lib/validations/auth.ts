@@ -26,7 +26,8 @@ export const signUpSchema = z
     password: z
       .string()
       .min(8, "Password must be at least 8 characters")
-      .max(100, "Password must be under 100 characters"),
+      .refine(value => new TextEncoder().encode(value).length <= 72,
+        "Choose a password of 72 bytes or fewer. Some characters use more than one byte."),
     confirmPassword: z.string().min(1, "Please confirm your password"),
   })
   .refine((data) => data.password === data.confirmPassword, {

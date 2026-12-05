@@ -2,6 +2,7 @@ import { storeMetadata } from "@/lib/store-metadata";
 import { SITE_NAME } from "@/config/site";
 import Link from "next/link";
 import { SupportEmail } from "@/components/layout/BusinessContact";
+import { business } from "@/config/business";
 
 export const metadata = storeMetadata(`Privacy policy | ${SITE_NAME}`,
   `How ${SITE_NAME} handles your account, payment and delivery information.`, "/privacy");
@@ -24,7 +25,7 @@ export default function PrivacyPage() {
         <p>We keep order and transaction records for order history, delivery queries, payment disputes and accounting. Removing a saved address from your account does not remove the delivery details attached to an order you already placed.</p>
 
         <h2>Your choices and requests</h2>
-        <p>You can manage saved addresses in <Link href="/account">My account</Link> and view purchases in your <Link href="/account/orders">order history</Link>. To ask about information we hold about you, or to request a correction or deletion, email <SupportEmail /> from the address you used to shop. Include your order number if the request concerns a purchase.</p>
+        <p>You can manage saved addresses in <Link href="/account">My account</Link> and view purchases in your <Link href="/account/orders">order history</Link>. To ask about information we hold about you, or to request a correction or deletion, {business.email ? <>email <SupportEmail /> from the address you used to shop</> : <Link href="/contact">contact customer support</Link>}. Include your order number if the request concerns a purchase.</p>
       </article>
     </div>
   );

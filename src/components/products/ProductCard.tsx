@@ -7,6 +7,7 @@ import { ProductPrice } from "./ProductPrice";
 import { WishlistHeart } from "./Wishlist";
 
 interface ProductCardProps {
+  eager?: boolean;
   product: {
     id: string;
     name: string;
@@ -19,7 +20,7 @@ interface ProductCardProps {
   };
 }
 
-export function ProductCard({ product }: ProductCardProps) {
+export function ProductCard({ product, eager = false }: ProductCardProps) {
   const detailsId = useId();
   const [showDetails, setShowDetails] = useState(false);
   return (
@@ -30,7 +31,9 @@ export function ProductCard({ product }: ProductCardProps) {
             src={product.images[0] || "/images/products/placeholder.svg"}
             alt=""
             fill
-            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+            loading={eager ? "eager" : "lazy"}
+            fetchPriority={eager ? "high" : undefined}
+            sizes="(max-width: 700px) calc(50vw - 21px), (max-width: 900px) calc(25vw - 24px), (max-width: 1392px) calc(25vw - 36px), 312px"
             className="object-cover"
           />
           {product.stock <= 0 && <span className="merch-card-status">Unavailable</span>}
