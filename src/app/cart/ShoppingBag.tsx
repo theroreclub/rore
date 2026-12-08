@@ -7,7 +7,8 @@ import Link from "next/link";
 import { useCart } from "@/context/CartContext";
 import { formatPrice } from "@/lib/utils";
 import { calculateShippingFee } from "@/config/shipping";
-import { ArrowRight, Minus, Plus, ShieldCheck, ShoppingBag as BagIcon, Trash2, Truck } from "lucide-react";
+import { ArrowRight, Minus, Plus, ShieldCheck, Trash2, Truck } from "lucide-react";
+import { EmptyBag } from "./EmptyBag";
 
 function CheckoutNotice() {
   const params = useSearchParams();
@@ -39,28 +40,9 @@ export default function ShoppingBag({ threshold, deliveryEstimate }: { threshold
 
   if (items.length === 0) {
     return (
-      <div className="py-8">
+      <div>
         {feedback}
-        <div className="max-w-md mx-auto text-center flex flex-col items-center p-8 sm:p-12 rounded-lg glass">
-          <div className="w-20 h-20 rounded-md glass flex items-center justify-center text-shop-wine mb-6 shadow-xl">
-            <BagIcon className="w-10 h-10" />
-          </div>
-
-          <h2 className="text-2xl sm:text-3xl font-black text-shop-ink uppercase tracking-tight mt-1">
-            Your bag is empty
-          </h2>
-          <p className="text-xs sm:text-sm text-shop-muted mt-3 leading-relaxed">
-            Find your next tee, hoodie, or accessory in the collection.
-          </p>
-
-          <Link
-            href="/products"
-            className="mt-8 inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-shop-wine hover:bg-[#41151b] text-shop-ivory font-black text-xs uppercase tracking-wider transition-all shadow-lg shadow-white/5 group"
-          >
-            <span>Browse merch</span>
-            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-          </Link>
-        </div>
+        <EmptyBag />
       </div>
     );
   }

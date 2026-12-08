@@ -1,0 +1,73 @@
+.bag-motion {
+  position: fixed;
+  z-index: 60;
+  left: 50%;
+  bottom: max(7vh, env(safe-area-inset-bottom));
+  width: 160px;
+  height: 130px;
+  margin-left: -80px;
+  pointer-events: none;
+  filter: drop-shadow(0 12px 10px #30121738);
+  animation: bag-arrive 1.65s both;
+}
+
+.bag-motion-paper { position: relative; width: 100%; height: 100%; transform-origin: 50% 100%; animation: bag-catch 1.65s both; }
+.bag-motion-opening, .bag-motion-face, .bag-motion-handle, .bag-motion-product { position: absolute; }
+.bag-motion-opening {
+  inset: 7% 0 auto;
+  height: 22%;
+  background: #46242b;
+  clip-path: polygon(0 39%, 85% 0, 100% 45%, 14% 100%);
+}
+.bag-motion-face {
+  inset: 10% 0 0;
+  background: linear-gradient(94deg, #b59b7b 2%, #cfb696 9%, #b89b7b 14%, #f2dfc3 15%, #fff0dc 70%, #e9d3b6);
+  clip-path: polygon(0 7%, 14% 18%, 100% 7%, 96% 91%, 16% 100%, 3% 86%);
+}
+.bag-motion-face::after {
+  content: "";
+  display: block;
+  position: absolute;
+  inset: 42% 32% 24% 43%;
+  background: #790b13;
+  mask: url("/brand/rore-symbol.svg") center / contain no-repeat;
+}
+.bag-motion-handle {
+  left: 38%;
+  top: -8%;
+  width: 38%;
+  height: 37%;
+  border: 3px solid #65333b;
+  border-bottom: 0;
+  border-radius: 50% 50% 2px 2px;
+  transform: rotate(-5deg);
+}
+.bag-motion-handle-back { left: 28%; top: -15%; border-color: #83565a; }
+.bag-motion-product {
+  left: 19%;
+  bottom: 55%;
+  width: 66%;
+  height: 90%;
+  object-fit: contain;
+  transform-origin: center bottom;
+  animation: bag-pack 1.65s both;
+}
+@keyframes bag-arrive {
+  0% { opacity: 0; transform: translateY(80px) rotate(-5deg); }
+  22%, 76% { opacity: 1; transform: translateY(0) rotate(0); }
+  100% { opacity: 0; transform: translateY(85px) rotate(4deg); }
+}
+@keyframes bag-pack {
+  0%, 17% { opacity: 0; transform: translateY(-65px) rotate(-9deg) scale(.88); }
+  34%, 42% { opacity: 1; transform: translateY(-30px) rotate(-4deg); }
+  62%, 100% { opacity: 1; transform: translateY(43px) rotate(6deg) scale(.44); }
+}
+@keyframes bag-catch {
+  0%, 52%, 78%, 100% { transform: scale(1); }
+  61% { transform: translateY(4px) scale(1.055,.94); }
+  70% { transform: scale(.99,1.02); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bag-motion { visibility: hidden; animation-duration: 1ms; }
+  .bag-motion * { animation: none; }
+}

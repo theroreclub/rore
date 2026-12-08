@@ -1,6 +1,5 @@
 import { BrandLogo } from "@/components/layout/BrandLogo";
 import { SITE_NAME } from "@/config/site";
-import Image from "next/image";
 import Link from "next/link";
 import { cacheLife } from "next/cache";
 import { business } from "@/config/business";
@@ -55,7 +54,6 @@ export function Footer() {
             </nav>
           ))}
         </div>
-        <div className="footer-imprint" aria-hidden="true"><Image src="/brand/roreclub.svg" width={902} height={96} alt="" className="brand-art" unoptimized /></div>
         <div className="store-copyright">
           <Copyright />
           <nav className="footer-contact" aria-label="Contact and policies">

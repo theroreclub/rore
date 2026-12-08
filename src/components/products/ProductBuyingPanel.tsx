@@ -9,6 +9,7 @@ import { ProductPrice } from "./ProductPrice";
 import { splitVariants, VariantPicker } from "./VariantPicker";
 
 import { WishlistHeart } from "./Wishlist";
+import { BagAnimation } from "./BagAnimation";
 
 interface ProductBuyingPanelProps {
   product: {
@@ -41,6 +42,7 @@ export function ProductBuyingPanel({ product, options, preview, buyNow, reviewSu
   const variant = separated ? variants.find(option => option.colour === colour && option.size === size)?.label ?? "" : size;
   const [quantity, setQuantity] = useState(1);
   const [adding, setAdding] = useState(false);
+  const [bagAnimation, setBagAnimation] = useState(0);
   const [feedback, setFeedback] = useState<{ success: boolean; text: string }>();
   const stock = options.length ? 20 : Math.min(product.stock, 20);
   const inBag = items.find((item) => item.productId === product.id && item.variant === variant)?.quantity ?? 0;
@@ -59,6 +61,9 @@ export function ProductBuyingPanel({ product, options, preview, buyNow, reviewSu
       if (result.success) {
         setQuantity(1);
         if (buyNow) router.push("/checkout");
+        else if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          setBagAnimation(n => n + 1);
+        }
       }
     } catch {
       setFeedback({ success: false, text: "Unable to add this item. Try again." });
@@ -103,6 +108,7 @@ export function ProductBuyingPanel({ product, options, preview, buyNow, reviewSu
           {stock <= 0 || (!preview && !options.length) ? "Currently unavailable." : "You’ve reached the quantity limit for this option."}
         </p>
       )}
+      {bagAnimation > 0 && <BagAnimation key={bagAnimation} image={product.images[0]} onFinish={() => setBagAnimation(0)} />}
       {feedback && (
         <p role="status" className="flex flex-wrap items-center gap-2 text-sm">
           {feedback.success && <Check className="size-4 text-shop-wine" />}

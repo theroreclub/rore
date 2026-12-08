@@ -165,8 +165,7 @@ body {
 .store-footer-top h2 { margin-bottom: 9px; font-weight: 650; }
 .store-footer-top nav a { padding-block: 5px; color: #dbc8c2; }
 .store-footer nav a:hover, .store-copyright a:hover { text-decoration: underline; text-underline-offset: .25em; }
-.footer-imprint { aspect-ratio: 902 / 96; margin: clamp(32px, 4.8vw, 76px) 0 20px; overflow: hidden; position: relative; opacity: .24; }
-.footer-imprint .brand-art { position: absolute; bottom: 0; filter: brightness(0) invert(1); }
+.store-footer-top { padding-bottom: clamp(28px, 4vw, 56px); }
 .store-copyright { display: flex; justify-content: space-between; align-items: center; gap: 16px; border-top: 1px solid #fff0dc2b; padding-block: 15px 20px; font-size: .8125rem; color: #cdb6b2; }
 .store-copyright a { padding-block: 5px; }
 .privacy-page { background: var(--store-paper); color: var(--store-ink); padding: clamp(42px, 7vw, 96px) 24px; }
